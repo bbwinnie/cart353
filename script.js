@@ -385,6 +385,37 @@ function moveTwinkle(twinkle) {
     }
 }
 
+//update the room behavior of each twinkle
+function updateRoomBehavior(twinkle) {
+
+    //check if the twinkle is walking
+    if (twinkle.state === "walking") {
+
+        //move along the bfs path
+        moveTwinkle(twinkle);
+
+        //check if the destination is reached
+        if (twinkle.path.length > 0 && twinkle.pathIndex >= twinkle.path.length) {
+            //update the current room 
+            twinkle.currentRoom = twinkle.targetRoom;
+            //change the character state
+            twinkle.state = "staying";
+            //record the arrvial time
+            twinkle.arrivalTime = Date.now();
+        }
+    } else if (twinkle.state === "staying") {
+        //calculate how long the twinkle has stayed
+        let elapsedTime = Date.now() - twinkle.arrivalTime;
+
+        //check if the staying time is completed
+        if (elapsedTime >= twinkle.stayDuration) {
+            //choose the next destination
+            chooseNextRoom(twinkle);
+        }
+    }
+
+}
+
 function animate() {
 
     //clear canvas
@@ -437,8 +468,15 @@ function animate() {
             twinkle.y + 50
         );
 
-        //move the twinkle along its bfs path
-        moveTwinkle(twinkle);
+        // Display the current character state
+        ctx.fillText(
+            "State: " + twinkle.state,
+            twinkle.x + 40,
+            twinkle.y + 75
+        );
+
+        //update the movement and room behavior
+        updateRoomBehavior(twinkle);
     }
 
     //compare every pair of Twinkles
