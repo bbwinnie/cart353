@@ -76,6 +76,8 @@ let twinkles = [
         stayDuration: 15000,
         lastEnergyUpdate: 0,
 
+        wanderStopsLeft: 0,
+
     },
     {
         //basic information
@@ -91,7 +93,7 @@ let twinkles = [
         //movement properties
         x: 200,
         y: 150,
-        baseSpeed: 2,
+        baseSpeed: 1.2,
         speedMultiplier: 1,
 
         //pathfinding properties
@@ -107,6 +109,7 @@ let twinkles = [
         stayDuration: 15000,
         lastEnergyUpdate: 0,
 
+        wanderStopsLeft: 0,
     },
     {
         //basic information
@@ -122,7 +125,7 @@ let twinkles = [
         //movement properties
         x: 240,
         y: 150,
-        baseSpeed: 2,
+        baseSpeed: 1.2,
         speedMultiplier: 1,
 
         //pathfinding properties
@@ -138,6 +141,7 @@ let twinkles = [
         stayDuration: 15000,
         lastEnergyUpdate: 0,
 
+        wanderStopsLeft: 0,
     },
     {
         //basic information
@@ -153,7 +157,7 @@ let twinkles = [
         //movement properties
         x: 400,
         y: 150,
-        baseSpeed: 2,
+        baseSpeed: 1.2,
         speedMultiplier: 1,
 
         //pathfinding properties
@@ -169,6 +173,7 @@ let twinkles = [
         stayDuration: 15000,
         lastEnergyUpdate: 0,
 
+        wanderStopsLeft: 0,
     },
     {
         //basic information
@@ -184,7 +189,7 @@ let twinkles = [
         //movement properties
         x: 500,
         y: 150,
-        baseSpeed: 2,
+        baseSpeed: 1.2,
         speedMultiplier: 1,
 
         //pathfinding properties
@@ -199,6 +204,8 @@ let twinkles = [
         arrivalTime: 0,
         stayDuration: 15000,
         lastEnergyUpdate: 0,
+
+        wanderStopsLeft: 0,
     }];
 
 //energy changes per second based on personality and room
@@ -227,12 +234,21 @@ const roomEnergyEffects = {
         social: -1,
         rest: 2
     },
-    need_space: {
+    needs_space: {
         study: -1,
         work: -1,
         social: -2,
         rest: 3
     },
+}
+
+//wandering probability based on personality
+const wanderProbability = {
+    social: 0.2,
+    sensitive: 0.3,
+    independent: 0.4,
+    perfectionist: 0.15,
+    needs_space: 0.5,
 }
 
 for (let twinkle of twinkles) {
@@ -355,7 +371,7 @@ function chooseNextRoom(twinkle) {
 
     let targetRoom = availableRooms[randomIndex];
 
-    if (twinkle.energy < 30) {
+    if (twinkle.energy < 10) {
 
         for (let room of availableRooms) {
             if (room.type === "rest") {
@@ -368,7 +384,30 @@ function chooseNextRoom(twinkle) {
     //store the target room
     twinkle.targetRoom = targetRoom;
 
-    //select a random cell inside the room
+    //store the occupied destination cells
+    let occupiedCells = [];
+
+    //check other twinkle going to or staying in this room
+    for (let other of twinkles) {
+
+        if (other !== twinkle && other.targetRoom === targetRoom) {
+            let occupiedCell = other.path[other.path.length - 1];
+
+            occupiedCells.push(occupiedCell);
+        }
+    }
+
+    //store available cell inside the room
+    let availableCells = [];
+
+    for (let cell of targetRoom.cells) {
+
+        if (!occupiedCells.includes(cell)) {
+            availableCells.push(cell);
+        }
+    }
+
+    //select a random available cell inside the room
     let cellIndex = Math.floor(
         Math.random() * targetRoom.cells.length
     );
@@ -383,6 +422,81 @@ function chooseNextRoom(twinkle) {
 
     //update the character state
     twinkle.state = "walking";
+}
+
+//set random corridor cell for wandering
+function chooseWanderTarget(twinkle) {
+
+    //store all possible corridor cells
+    let availableCells = [];
+
+    //find all corridor cells
+    for (let i = 0; i < grid.length; i++) {
+
+        let isRoom = false;
+
+        //check if the cell belongs to a room
+        for (let room of mapRooms) {
+            if (room.cells.includes(i)) {
+                isRoom = true;
+                break;
+            }
+        }
+
+        //only select corridor cell && exclude current cell
+        if (isRoom === false && i !== twinkle.currentCell) {
+
+            availableCells.push(i);
+        }
+    }
+
+    //randomly select a corridor cell
+    let randomIndex = Math.floor(Math.random() * availableCells.length);
+
+    let targetCell = availableCells[randomIndex];
+
+    //generate the BFS path
+    twinkle.path = findPath(twinkle.currentCell, targetCell);
+
+    //skip the starting cell
+    twinkle.pathIndex = 1;
+
+    //update the character state
+    twinkle.state = "wandering";
+
+    //clear the room information
+    twinkle.currentRoom = null;
+    twinkle.targetRoom = null;
+}
+
+//start a new wandering activity
+function startWandering(twinkle) {
+
+    //randomly choose two or three destinations
+    twinkle.wanderStopsLeft = Math.floor(Math.random() * 2) + 2;
+
+    //choose the first wandering destination
+    chooseWanderTarget(twinkle);
+}
+
+//choose the next activity based on energy and personality
+function chooseNextActivity(twinkle) {
+
+    //prioritize room navigation when energy is low
+    if (twinkle.energy < 10) {
+        chooseNextRoom(twinkle);
+        return;
+    }
+
+    //get the wandering probability
+    let probability = wanderProbability[twinkle.personality];
+
+    //randomly choose an activity
+    if (Math.random() < probability) {
+        startWandering(twinkle);
+    } else {
+        chooseNextRoom(twinkle);
+    }
 }
 
 //move a twinkle along its path
@@ -457,7 +571,7 @@ function updateRoomEnergy(twinkle) {
     twinkle.energy += energyChange * elapsedSeconds;
 
     //reduce anxiety in the rest room
-    if (roomType = "rest") {
+    if (roomType === "rest") {
         twinkle.anxiety -= elapsedSeconds;
     }
 
@@ -489,6 +603,7 @@ function updateRoomBehavior(twinkle) {
             //initialize the energy update time
             twinkle.lastEnergyUpdate = twinkle.arrivalTime;
         }
+
     } else if (twinkle.state === "staying") {
 
         //update energy during the stay
@@ -500,7 +615,26 @@ function updateRoomBehavior(twinkle) {
         //check if the staying time is completed
         if (elapsedTime >= twinkle.stayDuration) {
             //choose the next destination
-            chooseNextRoom(twinkle);
+            chooseNextActivity(twinkle);
+        }
+    } else if (twinkle.state === "wandering") {
+
+        moveTwinkle(twinkle);
+
+        //check if the wandering destination is reached
+        if (twinkle.path.length > 0 && twinkle.pathIndex >= twinkle.path.length) {
+
+            //complete one wandering destination
+            twinkle.wanderStopsLeft--;
+
+            //check if there are more destinations
+            if (twinkle.wanderStopsLeft > 0) {
+                chooseWanderTarget(twinkle);
+
+            } else {
+                //finish wandering and go to a room
+                chooseNextRoom(twinkle);
+            }
         }
     }
 
@@ -696,7 +830,7 @@ if (mapSuccess === true) {
     //assign a temporary path to each twinkle
     for (let twinkle of twinkles) {
 
-        chooseNextRoom(twinkle);
+        chooseNextActivity(twinkle);
 
     }
 
