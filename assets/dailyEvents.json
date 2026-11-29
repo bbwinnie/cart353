@@ -1,0 +1,106 @@
+{
+    "hassles": [
+        {
+            "text": "Dropped something",
+            "anxietyChange": 2,
+            "energyChange": -1
+        },
+        {
+            "text": "Heard a loud noise",
+            "anxietyChange": 4,
+            "energyChange": -2
+        },
+        {
+            "text": "Remembered an unfinished task",
+            "anxietyChange": 5,
+            "energyChange": -3
+        },
+        {
+            "text": "Received an unexpected message",
+            "anxietyChange": 3,
+            "energyChange": -1
+        },
+        {
+            "text": "Someone ignored their greeting",
+            "anxietyChange": 3,
+            "energyChange": -2
+        },
+        {
+            "text": "Phone kept buzzing",
+            "anxietyChange": 3,
+            "energyChange": -1
+        },
+        {
+            "text": "Forgot something important",
+            "anxietyChange": 4,
+            "energyChange": -2
+        },
+        {
+            "text": "Remembered an embarrassing moment",
+            "anxietyChange": 5,
+            "energyChange": -2
+        },
+        {
+            "text": "Felt rushed",
+            "anxietyChange": 4,
+            "energyChange": -3
+        },
+        {
+            "text": "Spilled a drink",
+            "anxietyChange": 3,
+            "energyChange": -1
+        }
+    ],
+    "uplifts": [
+        {
+            "text": "Saw a beautiful flower",
+            "anxietyChange": -3,
+            "energyChange": 3
+        },
+        {
+            "text": "Enjoyed a piece of cake",
+            "anxietyChange": -4,
+            "energyChange": 5
+        },
+        {
+            "text": "Enjoyed the sunshine",
+            "anxietyChange": -5,
+            "energyChange": 4
+        },
+        {
+            "text": "Received a friendly smile",
+            "anxietyChange": -3,
+            "energyChange": 4
+        },
+        {
+            "text": "Heard a favorite song",
+            "anxietyChange": -5,
+            "energyChange": 5
+        },
+        {
+            "text": "Saw a cute cat",
+            "anxietyChange": -6,
+            "energyChange": 3
+        },
+        {
+            "text": "Received a kind message",
+            "anxietyChange": -4,
+            "energyChange": 6
+        },
+        {
+            "text": "Celebrated a small achievement",
+            "anxietyChange": -5,
+            "energyChange": 5
+        },
+        {
+            "text": "Enjoyed a peaceful moment",
+            "anxietyChange": -6,
+            "energyChange": 4
+        },
+        {
+            "text": "Had a pleasant surprise",
+            "anxietyChange": -4,
+            "energyChange": 5
+        }
+    ]
+}

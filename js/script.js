@@ -78,6 +78,13 @@ let twinkles = [
 
         wanderStopsLeft: 0,
 
+        //daily event properties
+        lastDailyEventcheck: 0,
+        dailyMessage: "",
+        dailyMessageUntil: 0,
+        dailyEventType: null,
+
+
     },
     {
         //basic information
@@ -110,6 +117,13 @@ let twinkles = [
         lastEnergyUpdate: 0,
 
         wanderStopsLeft: 0,
+
+        //daily event properties
+        lastDailyEventcheck: 0,
+        dailyMessage: "",
+        dailyMessageUntil: 0,
+        dailyEventType: null,
+
     },
     {
         //basic information
@@ -142,6 +156,13 @@ let twinkles = [
         lastEnergyUpdate: 0,
 
         wanderStopsLeft: 0,
+
+        //daily event properties
+        lastDailyEventcheck: 0,
+        dailyMessage: "",
+        dailyMessageUntil: 0,
+        dailyEventType: null,
+
     },
     {
         //basic information
@@ -174,6 +195,13 @@ let twinkles = [
         lastEnergyUpdate: 0,
 
         wanderStopsLeft: 0,
+
+        //daily event properties
+        lastDailyEventcheck: 0,
+        dailyMessage: "",
+        dailyMessageUntil: 0,
+        dailyEventType: null,
+
     },
     {
         //basic information
@@ -206,6 +234,13 @@ let twinkles = [
         lastEnergyUpdate: 0,
 
         wanderStopsLeft: 0,
+
+        //daily event properties
+        lastDailyEventcheck: 0,
+        dailyMessage: "",
+        dailyMessageUntil: 0,
+        dailyEventType: null,
+
     }];
 
 //energy changes per second based on personality and room
@@ -272,12 +307,22 @@ let selectedTwinkle = null;
 let eventsData = {};
 
 //load the events and coping choices from JSON
-fetch("twinkleEventsChoice.json")
+fetch("/assets/twinkleEventsChoice.json")
     .then(response => response.json())
     .then(data => {
         eventsData = data;
         console.log(eventsData);
-    })
+    });
+
+let dailyEventsData = {};
+
+fetch("/assets/dailyEvents.json")
+    .then(response => response.json())
+    .then(data => {
+        dailyEventsData = data;
+        console.log(dailyEventsData);
+    });
+
 
 //when the player clicks the character
 canvas.addEventListener("click", function (event) {
@@ -475,8 +520,12 @@ function startWandering(twinkle) {
     //randomly choose two or three destinations
     twinkle.wanderStopsLeft = Math.floor(Math.random() * 2) + 2;
 
+    //record the starting time for daily events
+    twinkle.lastDailyEventcheck = Date.now();
+
     //choose the first wandering destination
     chooseWanderTarget(twinkle);
+
 }
 
 //choose the next activity based on energy and personality
@@ -583,6 +632,75 @@ function updateRoomEnergy(twinkle) {
     twinkle.lastEnergyUpdate += elapsedSeconds * 1000;
 }
 
+//randomly trgger daily events during wandering
+function updateDailyEvents(twinkle) {
+
+    //make sure the JSON data is loaded
+    if (!dailyEventsData.hassles || !dailyEventsData.uplifts) {
+        return;
+    }
+
+    //get the current time
+    let currentTime = Date.now();
+
+    //check once every five seconds
+    if (currentTime - twinkle.lastDailyEventcheck < 5000) {
+        return;
+    }
+
+    //update the recorded time
+    twinkle.lastDailyEventcheck = currentTime;
+
+    //generate a random number
+    let randomNumber = Math.random();
+
+    let eventType;
+
+    //20% = hassless 20% = uplifts 60% = no event
+    if (randomNumber < 0.2) {
+
+        eventType = "hassles";
+
+    } else if (randomNumber < 0.4) {
+
+        eventType = "uplifts";
+
+    } else {
+
+        return;
+    }
+
+    //get the event list
+    let eventList = dailyEventsData[eventType];
+
+    //randomly select an event
+    let randomIndex = Math.floor(
+        Math.random() * eventList.length
+    );
+
+    let dailyEvent = eventList[randomIndex];
+
+    //update anxiety and energy
+    twinkle.anxiety += dailyEvent.anxietyChange;
+    twinkle.energy += dailyEvent.energyChange;
+
+    //keep all values between 0 and 100
+    twinkle.energy = Math.max(0, Math.min(100, twinkle.energy));
+    twinkle.anxiety = Math.max(0, Math.min(100, twinkle.anxiety));
+
+    //store the event message
+    twinkle.dailyMessage = dailyEvent.text;
+    twinkle.dailyEventType = eventType;
+
+    //display the message for three second
+    twinkle.dailyMessageUntil = currentTime + 5000;
+
+    //restart the event timer after the pause
+    twinkle.lastDailyEventcheck = twinkle.dailyMessageUntil;
+
+
+}
+
 //update the room behavior of each twinkle
 function updateRoomBehavior(twinkle) {
 
@@ -619,7 +737,17 @@ function updateRoomBehavior(twinkle) {
         }
     } else if (twinkle.state === "wandering") {
 
+        //check for random daily events
+        updateDailyEvents(twinkle);
+
+        //pause movement while displaying the event
+        if (Date.now() < twinkle.dailyMessageUntil) {
+            return;
+        }
+
+        //continue moving after the event
         moveTwinkle(twinkle);
+
 
         //check if the wandering destination is reached
         if (twinkle.path.length > 0 && twinkle.pathIndex >= twinkle.path.length) {
@@ -710,6 +838,22 @@ function animate() {
             twinkle.x + 40,
             twinkle.y + 125
         );
+
+        // Display the current daily event
+        if (Date.now() < twinkle.dailyMessageUntil) {
+
+            if (twinkle.dailyEventType === "hassles") {
+                ctx.fillStyle = "#e85d5d";
+            } else {
+                ctx.fillStyle = "#57c785";
+            }
+
+            ctx.fillText(
+                twinkle.dailyMessage,
+                twinkle.x + 40,
+                twinkle.y + 150
+            );
+        }
 
         //update the movement and room behavior
         updateRoomBehavior(twinkle);
