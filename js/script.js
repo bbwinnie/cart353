@@ -85,6 +85,11 @@ let twinkles = [
         dailyEventType: null,
 
         majorEvent: null,
+
+        //coping properties
+        majorEventResolved: false,
+        copingChoices: [],
+        copingHistory: [],
     },
     {
         //basic information
@@ -125,6 +130,11 @@ let twinkles = [
         dailyEventType: null,
 
         majorEvent: null,
+
+        //coping properties
+        majorEventResolved: false,
+        copingChoices: [],
+        copingHistory: [],
     },
     {
         //basic information
@@ -165,6 +175,11 @@ let twinkles = [
         dailyEventType: null,
 
         majorEvent: null,
+
+        //coping properties
+        majorEventResolved: false,
+        copingChoices: [],
+        copingHistory: [],
 
     },
     {
@@ -207,6 +222,11 @@ let twinkles = [
 
         majorEvent: null,
 
+        //coping properties
+        majorEventResolved: false,
+        copingChoices: [],
+        copingHistory: [],
+
     },
     {
         //basic information
@@ -247,6 +267,11 @@ let twinkles = [
         dailyEventType: null,
 
         majorEvent: null,
+
+        //coping properties
+        majorEventResolved: false,
+        copingChoices: [],
+        copingHistory: [],
 
     }];
 
@@ -293,6 +318,39 @@ const wanderProbability = {
     needs_space: 0.5,
 }
 
+const copingEffects = {
+    social: {
+        problem_focused: { anxiety: -12, energy: -8 },
+        emotion_focused: { anxiety: -15, energy: 5 },
+        social_support: { anxiety: -20, energy: 10 },
+        avoidance: { anxiety: -25, energy: 5 }
+    },
+    sensitive: {
+        problem_focused: { anxiety: -10, energy: -10 },
+        emotion_focused: { anxiety: -20, energy: 8 },
+        social_support: { anxiety: -15, energy: 5 },
+        avoidance: { anxiety: -25, energy: 5 }
+    },
+    independent: {
+        problem_focused: { anxiety: -20, energy: -5 },
+        emotion_focused: { anxiety: -15, energy: 5 },
+        social_support: { anxiety: -10, energy: -5 },
+        avoidance: { anxiety: -25, energy: 5 }
+    },
+    perfectionist: {
+        problem_focused: { anxiety: -18, energy: -12 },
+        emotion_focused: { anxiety: -15, energy: 5 },
+        social_support: { anxiety: -12, energy: -3 },
+        avoidance: { anxiety: -25, energy: 5 }
+    },
+    needs_space: {
+        problem_focused: { anxiety: -15, energy: -8 },
+        emotion_focused: { anxiety: -20, energy: 10 },
+        social_support: { anxiety: -10, energy: -8 },
+        avoidance: { anxiety: -25, energy: 5 }
+    },
+}
+
 for (let twinkle of twinkles) {
     let button = document.createElement("button");
     button.textContent = twinkle.name;
@@ -328,6 +386,15 @@ fetch("/assets/dailyEvents.json")
     .then(data => {
         dailyEventsData = data;
         console.log(dailyEventsData);
+    });
+
+let personalityReactions = {};
+
+fetch("/assets/personalityReactions.json")
+    .then(response => response.json())
+    .then(data => {
+        personalityReactions = data;
+        console.log(personalityReactions);
     });
 
 
@@ -461,10 +528,10 @@ function chooseNextRoom(twinkle) {
 
     //select a random available cell inside the room
     let cellIndex = Math.floor(
-        Math.random() * targetRoom.cells.length
+        Math.random() * availableCells.length
     );
 
-    let targetCell = targetRoom.cells[cellIndex];
+    let targetCell = availableCells[cellIndex];
 
     //generate the shortest path
     twinkle.path = findPath(twinkle.currentCell, targetCell);
@@ -804,8 +871,17 @@ function updateRoomBehavior(twinkle) {
         //check if the staying time is completed
         if (elapsedTime >= twinkle.stayDuration) {
 
-            //clear the current major event
-            twinkle.majorEvent = null
+            //close the choice box if the event was not resolved
+            if (selectedTwinkle === twinkle) {
+
+                choiceBox.style.display = "none";
+                selectedTwinkle = null;
+            }
+
+            //reset the major event
+            twinkle.majorEvent = null;
+            twinkle.majorEventResolved = false;
+            twinkle.copingChoices = [];
 
             //choose the next destination
             chooseNextActivity(twinkle);
@@ -931,7 +1007,7 @@ function animate() {
         }
 
         // Display the major stress event
-        if (twinkle.majorEvent !== null) {
+        if (twinkle.majorEvent !== null && twinkle.majorEventResolved === false) {
 
             ctx.save();
 
@@ -1024,55 +1100,163 @@ function animate() {
 
 }
 
+//generate one choice from each coping strategy
+function generateCopingChoices(event) {
+
+    let choices = [];
+
+    //go through each coping type
+    for (let copingType in event.choices) {
+
+        //get the list of choices
+        let choiceList = event.choices[copingType];
+
+        //randomly select one choice
+        let randomIndex = Math.floor(Math.random() * choiceList.length);
+
+        //store the choice text and its coping type
+        choices.push({
+            type: copingType,
+            text: choiceList[randomIndex]
+        });
+    }
+
+    //shuffle the order of the choices
+    for (let i = choices.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+
+        [choices[i], choices[j]] = [choices[j], choices[i]]
+    }
+
+    return choices;
+}
+
 function openChoiceBox(twinkle) {
 
     //only select characters with an active event
-    if (twinkle.majorEvent === null) {
+    if (twinkle.majorEvent === null || twinkle.majorEventResolved === true) {
         return;
     }
 
-    console.log(twinkle.majorEvent);
+    //make sure the reaction data is loaded
+    if (!personalityReactions[twinkle.personality]) {
+        return;
+    }
 
-    // //find the event that matches the personality
-    // let currentEvent = eventsData[twinkle.personality];
+    let currentEvent = twinkle.majorEvent
 
-    // //make sure the event data is loaded
-    // if (!currentEvent) {
-    //     return;
-    // }
 
-    // //store the selected Twinkle and display itsname
-    // selectedTwinkle = twinkle;
-    // choiceboxCharacter.textContent = selectedTwinkle.name;
+    //store the selected Twinkle and display itsname
+    selectedTwinkle = twinkle;
+    choiceboxCharacter.textContent = selectedTwinkle.name;
 
-    // //display the event tittle and description
-    // choiceTitle.textContent = currentEvent.title;
-    // choiceText.textContent = currentEvent.text;
+    //display the event tittle and description
+    choiceTitle.textContent = currentEvent.title;
+    choiceText.textContent = currentEvent.text;
 
-    // //clear the previous choice buttons
-    // choiceContainer.innerHTML = "";
+    //generate choices only once per event
+    if (twinkle.copingChoices.length === 0) {
+        twinkle.copingChoices = generateCopingChoices(currentEvent);
+    }
 
-    // //create a button for each coping choice
-    // for (let choice of currentEvent.choices) {
-    //     let button = document.createElement("button");
+    //clear the previous choice buttons
+    choiceContainer.innerHTML = "";
 
-    //     //display the choice text on the button
-    //     button.textContent = choice.text;
+    //create a button for each coping choice
+    for (let choice of twinkle.copingChoices) {
 
-    //     button.addEventListener("click", function () {
-    //         //update anxiety level 
-    //         twinkle.anxiety = Math.max(0, Math.min(100, twinkle.anxiety + choice.anxietyChange));
+        let button = document.createElement("button");
 
-    //         choiceBox.style.display = "none";
-    //     });
+        //display the choice text on the button
+        button.textContent = choice.text;
 
-    //     //add button
-    //     choiceContainer.appendChild(button);
+        button.addEventListener("click", function () {
 
-    // }
+            applyCopingChoice(twinkle, choice);
 
-    // choiceBox.style.display = "block";
+        });
 
+        //add button
+        choiceContainer.appendChild(button);
+
+    }
+
+    choiceBox.style.display = "block";
+
+}
+
+//apply the selected coping strategy
+function applyCopingChoice(twinkle, choice) {
+
+    //prevent repeated choices
+    if (twinkle.majorEvent === null || twinkle.majorEventResolved === true || selectedTwinkle !== twinkle) {
+        return;
+    }
+
+    //get personality and coping type
+    let personality = twinkle.personality;
+    let copingType = choice.type;
+
+    //get the matching effects
+    let effect = copingEffects[personality][copingType];
+
+    //record the previous values
+    let previousAnxiety = twinkle.anxiety;
+    let previousEnergy = twinkle.energy;
+
+    //update anxiety and energy 
+    twinkle.energy = Math.max(0, Math.min(100, twinkle.energy + effect.energy));
+    twinkle.anxiety = Math.max(0, Math.min(100, twinkle.anxiety + effect.anxiety));
+
+    //calculate the actual changes
+    let anxietyChange = twinkle.anxiety - previousAnxiety;
+    let energyChange = twinkle.energy - previousEnergy;
+
+    //get the personlity reaction
+    let reaction = personalityReactions[personality][copingType];
+
+    //save the choice history 
+    twinkle.copingHistory.push({
+        eventId: twinkle.majorEvent.id,
+        eventTitle: twinkle.majorEvent.title,
+        copingType: copingType,
+        choiceText: choice.text,
+        anxietyChange: anxietyChange,
+        energyChange: energyChange
+    });
+
+    //mark the event as resolved
+    twinkle.majorEventResolved = true;
+
+    //display the reaction 
+    choiceTitle.textContent = "reaction";
+    choiceText.textContent = reaction;
+
+    //remove the coping buttons
+    choiceContainer.innerHTML = "";
+
+    //display the actual changes
+    let result = document.createElement("p");
+
+    result.textContent = "Anxiety:" + anxietyChange + "| Energy:" + (energyChange > 0 ? "+" : "") + energyChange;
+
+    choiceContainer.appendChild(result);
+
+    //createe a continue button
+    let continueButton = document.createElement("button");
+
+    continueButton.textContent = "Continue";
+
+    continueButton.addEventListener("click", function () {
+
+        choiceBox.style.display = "none";
+    });
+
+    //add button
+    choiceContainer.appendChild(continueButton);
+
+    // clear the selected character
+    selectedTwinkle = null;
 }
 
 //initialize the character after the map is generated
