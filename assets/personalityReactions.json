@@ -1,0 +1,32 @@
+{
+    "social": {
+        "problem_focused": "Okay, I've got a place to start. I already know who I want to tell.",
+        "emotion_focused": "Funny, once I let myself feel it, I knew what I'd been trying to say.",
+        "social_support": "Oh, I needed that. Could you stay a little longer?",
+        "avoidance": "That took my mind off it. I still wish somebody knew what was going on."
+    },
+    "independent": {
+        "problem_focused": "There's one part of this I can handle myself. That feels good.",
+        "emotion_focused": "It helped to hear my own thoughts for a minute. I know where I stand now.",
+        "social_support": "That helped. I think I'd like a little time to myself now.",
+        "avoidance": "I can leave it alone for tonight. I just hope I don't keep saying that."
+    },
+    "sensitive": {
+        "problem_focused": "My stomach's still in knots, but taking that step felt brave.",
+        "emotion_focused": "I hadn't realized how much that hurt. I'm glad I gave myself a minute.",
+        "social_support": "I was nervous about reaching out. It means a lot to feel heard.",
+        "avoidance": "For a little while it felt far away. Then one small reminder brought it all back."
+    },
+    "perfectionist": {
+        "problem_focused": "One step done. I'm tempted to check it again, but it counts.",
+        "emotion_focused": "I keep thinking I should be handling this better. Maybe I'm allowed a rough day.",
+        "social_support": "I thought I'd need the right words. It felt good to reach out anyway.",
+        "avoidance": "Part of me is relieved. Part of me is already counting the time I've lost."
+    },
+    "needs_space": {
+        "problem_focused": "One thing at a time. The whole situation feels a little less crowded now.",
+        "emotion_focused": "There it is. I can hear myself think again.",
+        "social_support": "I'm glad someone's there. A quiet stretch afterward would feel good.",
+        "avoidance": "It's quiet for now. I still tense up when I think about going back."
+    }
+}

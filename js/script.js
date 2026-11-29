@@ -84,7 +84,7 @@ let twinkles = [
         dailyMessageUntil: 0,
         dailyEventType: null,
 
-
+        majorEvent: null,
     },
     {
         //basic information
@@ -124,6 +124,7 @@ let twinkles = [
         dailyMessageUntil: 0,
         dailyEventType: null,
 
+        majorEvent: null,
     },
     {
         //basic information
@@ -162,6 +163,8 @@ let twinkles = [
         dailyMessage: "",
         dailyMessageUntil: 0,
         dailyEventType: null,
+
+        majorEvent: null,
 
     },
     {
@@ -202,6 +205,8 @@ let twinkles = [
         dailyMessageUntil: 0,
         dailyEventType: null,
 
+        majorEvent: null,
+
     },
     {
         //basic information
@@ -240,6 +245,8 @@ let twinkles = [
         dailyMessage: "",
         dailyMessageUntil: 0,
         dailyEventType: null,
+
+        majorEvent: null,
 
     }];
 
@@ -632,6 +639,28 @@ function updateRoomEnergy(twinkle) {
     twinkle.lastEnergyUpdate += elapsedSeconds * 1000;
 }
 
+//apply stress based on the energy level
+function applyStress(twinkle, amount) {
+
+    let multiplier = 1;
+
+    if (twinkle.energy < 20) {
+        multiplier = 2;
+    } else if (twinkle.energy < 40) {
+        multiplier = 1.5;
+    } else if (twinkle.energy < 70) {
+        multiplier = 1.2;
+    }
+
+    //calculate the actual stress
+    let stress = Math.round(amount * multiplier);
+
+    //update anxiety
+    twinkle.anxiety = Math.min(
+        100, twinkle.anxiety + stress
+    );
+}
+
 //randomly trgger daily events during wandering
 function updateDailyEvents(twinkle) {
 
@@ -701,6 +730,45 @@ function updateDailyEvents(twinkle) {
 
 }
 
+//trigger a major stress event
+function triggerMajorEvent(twinkle) {
+
+    //get the current room type
+    let roomType = twinkle.currentRoom.type;
+
+    //no major stress events in the rest room
+    if (roomType === "rest") {
+        return;
+    }
+
+    //prevent repeated everts during the same stay
+    if (twinkle.majorEvent !== null) {
+        return;
+    }
+
+    //get the event list from json
+    let eventList = eventsData[roomType];
+
+    //make sure the event data is avilable
+    if (!eventList || eventList.length === 0) {
+        return;
+    }
+
+    //randomly select an event
+    let randomIndex = Math.floor(Math.random() * eventList.length);
+
+    let event = eventList[randomIndex];
+
+    //store the current event
+    twinkle.majorEvent = event;
+
+    //apply anxiety changes
+    applyStress(twinkle, event.anxietyChange);
+
+    //apply energy changes
+    twinkle.energy = Math.max(0, Math.min(100, twinkle.energy + event.energyChange));
+}
+
 //update the room behavior of each twinkle
 function updateRoomBehavior(twinkle) {
 
@@ -724,6 +792,9 @@ function updateRoomBehavior(twinkle) {
 
     } else if (twinkle.state === "staying") {
 
+        //trigger a major stress event
+        triggerMajorEvent(twinkle);
+
         //update energy during the stay
         updateRoomEnergy(twinkle);
 
@@ -732,6 +803,10 @@ function updateRoomBehavior(twinkle) {
 
         //check if the staying time is completed
         if (elapsedTime >= twinkle.stayDuration) {
+
+            //clear the current major event
+            twinkle.majorEvent = null
+
             //choose the next destination
             chooseNextActivity(twinkle);
         }
@@ -814,11 +889,11 @@ function animate() {
             twinkle.y + 25
         );
 
-        ctx.fillText(
-            "personality:" + twinkle.personality,
-            twinkle.x + 40,
-            twinkle.y + 50
-        );
+        // ctx.fillText(
+        //     "personality:" + twinkle.personality,
+        //     twinkle.x + 40,
+        //     twinkle.y + 50
+        // );
 
         // Display the current character state
         ctx.fillText(
@@ -853,6 +928,33 @@ function animate() {
                 twinkle.x + 40,
                 twinkle.y + 150
             );
+        }
+
+        // Display the major stress event
+        if (twinkle.majorEvent !== null) {
+
+            ctx.save();
+
+            ctx.fillStyle = "red";
+            ctx.font = "bold 30px Arial";
+
+            // Display an exclamation mark
+            ctx.fillText(
+                "!",
+                twinkle.x - 5,
+                twinkle.y - 45
+            );
+
+            // Display the event title
+            ctx.font = "20px Arial";
+
+            ctx.fillText(
+                twinkle.majorEvent.title,
+                twinkle.x + 40,
+                twinkle.y + 150
+            );
+
+            ctx.restore();
         }
 
         //update the movement and room behavior
@@ -924,45 +1026,52 @@ function animate() {
 
 function openChoiceBox(twinkle) {
 
-    //find the event that matches the personality
-    let currentEvent = eventsData[twinkle.personality];
-
-    //make sure the event data is loaded
-    if (!currentEvent) {
+    //only select characters with an active event
+    if (twinkle.majorEvent === null) {
         return;
     }
 
-    //store the selected Twinkle and display itsname
-    selectedTwinkle = twinkle;
-    choiceboxCharacter.textContent = selectedTwinkle.name;
+    console.log(twinkle.majorEvent);
 
-    //display the event tittle and description
-    choiceTitle.textContent = currentEvent.title;
-    choiceText.textContent = currentEvent.text;
+    // //find the event that matches the personality
+    // let currentEvent = eventsData[twinkle.personality];
 
-    //clear the previous choice buttons
-    choiceContainer.innerHTML = "";
+    // //make sure the event data is loaded
+    // if (!currentEvent) {
+    //     return;
+    // }
 
-    //create a button for each coping choice
-    for (let choice of currentEvent.choices) {
-        let button = document.createElement("button");
+    // //store the selected Twinkle and display itsname
+    // selectedTwinkle = twinkle;
+    // choiceboxCharacter.textContent = selectedTwinkle.name;
 
-        //display the choice text on the button
-        button.textContent = choice.text;
+    // //display the event tittle and description
+    // choiceTitle.textContent = currentEvent.title;
+    // choiceText.textContent = currentEvent.text;
 
-        button.addEventListener("click", function () {
-            //update anxiety level 
-            twinkle.anxiety = Math.max(0, Math.min(100, twinkle.anxiety + choice.anxietyChange));
+    // //clear the previous choice buttons
+    // choiceContainer.innerHTML = "";
 
-            choiceBox.style.display = "none";
-        });
+    // //create a button for each coping choice
+    // for (let choice of currentEvent.choices) {
+    //     let button = document.createElement("button");
 
-        //add button
-        choiceContainer.appendChild(button);
+    //     //display the choice text on the button
+    //     button.textContent = choice.text;
 
-    }
+    //     button.addEventListener("click", function () {
+    //         //update anxiety level 
+    //         twinkle.anxiety = Math.max(0, Math.min(100, twinkle.anxiety + choice.anxietyChange));
 
-    choiceBox.style.display = "block";
+    //         choiceBox.style.display = "none";
+    //     });
+
+    //     //add button
+    //     choiceContainer.appendChild(button);
+
+    // }
+
+    // choiceBox.style.display = "block";
 
 }
 

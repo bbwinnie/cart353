@@ -1,112 +1,998 @@
 {
-    "social": {
-        "title": "Feeling Left Out",
-        "text": "Your friends make plans without inviting you.",
-        "choices": [
-            {
-                "text": "Ask your friends what happened",
-                "anxietyChange": -15
-            },
-            {
-                "text": "Take a moment to calm down",
-                "anxietyChange": -10
-            },
-            {
-                "text": "Pretend you do not care",
-                "anxietyChange": 5
-            },
-            {
-                "text": "Talk to a trusted friend",
-                "anxietyChange": -20
+    "study": [
+        {
+            "id": "exam_failure",
+            "title": "Failed an Important Exam",
+            "text": "You failed an exam that could affect your academic progress.",
+            "anxietyChange": 22,
+            "energyChange": -12,
+            "choices": {
+                "problem_focused": [
+                    "Review your mistakes and make a study plan.",
+                    "Ask about a retake or grade appeal.",
+                    "Compare your marked answers with the grading rubric.",
+                    "Book office hours to clarify the topics you missed."
+                ],
+                "emotion_focused": [
+                    "Remind yourself that one exam does not define you.",
+                    "Take a quiet break before reviewing the result.",
+                    "Name the feeling that came up when you saw the grade.",
+                    "Take a short walk and let the first wave of frustration pass."
+                ],
+                "social_support": [
+                    "Ask a classmate to study with you.",
+                    "Tell a trusted friend how disappointed you feel.",
+                    "Ask a friend to sit with you while you take in the news.",
+                    "Call someone who helped you through an academic setback before."
+                ],
+                "avoidance": [
+                    "Hide the result and avoid checking course messages.",
+                    "Spend the evening distracting yourself and postpone deciding.",
+                    "Move the grade notification to a folder you never open.",
+                    "Put off opening the marked exam and watch another episode."
+                ]
             }
-        ]
-    },
-    "sensitive": {
-        "title": "Noisy Classroom",
-        "text": "The classroom is loud, and you cannot focus.",
-        "choices": [
-            {
-                "text": "Move to a quieter seat",
-                "anxietyChange": -15
-            },
-            {
-                "text": "Take a few deep breaths",
-                "anxietyChange": -10
-            },
-            {
-                "text": "Stop working for now",
-                "anxietyChange": 5
-            },
-            {
-                "text": "Ask the teacher for help",
-                "anxietyChange": -20
+        },
+        {
+            "id": "academic_warning",
+            "title": "Academic Warning",
+            "text": "You received an academic warning because of your grades.",
+            "anxietyChange": 25,
+            "energyChange": -15,
+            "choices": {
+                "problem_focused": [
+                    "Meet an adviser to make a recovery plan.",
+                    "Identify which courses need immediate attention.",
+                    "Check the conditions for returning to good academic standing.",
+                    "Set reminders for the deadlines listed in the warning."
+                ],
+                "emotion_focused": [
+                    "Accept that you feel worried without judging yourself.",
+                    "Reframe the warning as a chance to change direction.",
+                    "Write down what scares you most about the warning.",
+                    "Read the notice again when your breathing has slowed."
+                ],
+                "social_support": [
+                    "Ask a tutor to help you organize your workload.",
+                    "Talk to someone who has recovered from academic difficulties.",
+                    "Tell a friend you could use some company after getting the notice.",
+                    "Ask a peer mentor how they handled a similar warning."
+                ],
+                "avoidance": [
+                    "Ignore the warning email.",
+                    "Keep working on unrelated tasks instead.",
+                    "Leave the warning unopened in your inbox.",
+                    "Skip the meeting reminder and fill the time with errands."
+                ]
             }
-        ]
-    },
-    "independent": {
-        "title": "Group Project",
-        "text": "A teammate makes all the decisions without asking you.",
-        "choices": [
-            {
-                "text": "Explain how you want to contribute",
-                "anxietyChange": -15
-            },
-            {
-                "text": "Take a moment before responding",
-                "anxietyChange": -10
-            },
-            {
-                "text": "Stay quiet and do nothing",
-                "anxietyChange": 5
-            },
-            {
-                "text": "Ask the group to discuss roles",
-                "anxietyChange": -20
+        },
+        {
+            "id": "project_loss",
+            "title": "Final Project Lost",
+            "text": "Your final project files were lost before the deadline.",
+            "anxietyChange": 24,
+            "energyChange": -14,
+            "choices": {
+                "problem_focused": [
+                    "Search backups and version history.",
+                    "Request an extension and rebuild the essential parts.",
+                    "Look for earlier versions in cloud storage and autosave folders.",
+                    "List the sections you can reconstruct from notes and exports."
+                ],
+                "emotion_focused": [
+                    "Take a short break to settle your frustration.",
+                    "Accept the loss and focus on what remains possible.",
+                    "Step away from the screen until the initial panic settles.",
+                    "Give yourself a moment to grieve the work you lost."
+                ],
+                "social_support": [
+                    "Ask technical support to recover the files.",
+                    "Ask a friend to stay with you while you work.",
+                    "Ask a classmate to keep you company while you regroup.",
+                    "Tell a friend what the missing work meant to you."
+                ],
+                "avoidance": [
+                    "Stop working on the project entirely.",
+                    "Scroll through videos instead of opening the project.",
+                    "Keep refreshing unrelated tabs to put off starting again.",
+                    "Leave the laptop closed and spend the night gaming."
+                ]
             }
-        ]
-    },
-    "perfectionist": {
-        "title": "One Small Mistake",
-        "text": "You find one mistake in a project you worked hard on.",
-        "choices": [
-            {
-                "text": "Fix the mistake",
-                "anxietyChange": -15
-            },
-            {
-                "text": "Remind yourself that mistakes happen",
-                "anxietyChange": -10
-            },
-            {
-                "text": "Avoid looking at the project",
-                "anxietyChange": 5
-            },
-            {
-                "text": "Ask someone for feedback",
-                "anxietyChange": -20
+        },
+        {
+            "id": "scholarship_lost",
+            "title": "Scholarship Lost",
+            "text": "You lost funding that you rely on to continue studying.",
+            "anxietyChange": 29,
+            "energyChange": -16,
+            "choices": {
+                "problem_focused": [
+                    "Check appeal requirements and deadlines.",
+                    "Build a budget and investigate replacement funding.",
+                    "Check the reinstatement and appeal deadlines.",
+                    "Calculate the gap between your tuition bill and available funds."
+                ],
+                "emotion_focused": [
+                    "Allow yourself time to process the disappointment.",
+                    "Separate your financial situation from your self-worth.",
+                    "Write about what losing the funding brings up for you.",
+                    "Give yourself permission to feel upset before making decisions."
+                ],
+                "social_support": [
+                    "Contact the financial aid office for guidance.",
+                    "Discuss your fears with someone you trust.",
+                    "Tell someone close how uncertain tuition feels now.",
+                    "Ask a trusted mentor to sit with you as you absorb the news."
+                ],
+                "avoidance": [
+                    "Avoid opening further funding emails.",
+                    "Pretend the funding will return without action.",
+                    "Stack the funding letter under paperwork and leave it there.",
+                    "Mute tuition reminders so you can put the funding gap out of mind."
+                ]
             }
-        ]
-    },
-    "needs_space": {
-        "title": "Crowded Room",
-        "text": "Too many people are standing close to you.",
-        "choices": [
-            {
-                "text": "Move to a quiet corner",
-                "anxietyChange": -15
-            },
-            {
-                "text": "Breathe slowly for a moment",
-                "anxietyChange": -10
-            },
-            {
-                "text": "Leave without saying anything",
-                "anxietyChange": 5
-            },
-            {
-                "text": "Ask others to give you some space",
-                "anxietyChange": -20
+        },
+        {
+            "id": "group_project_collapse",
+            "title": "Group Project Collapse",
+            "text": "Your group breaks up shortly before a major submission.",
+            "anxietyChange": 24,
+            "energyChange": -13,
+            "choices": {
+                "problem_focused": [
+                    "List unfinished tasks and renegotiate the scope.",
+                    "Ask the instructor about individual submission options.",
+                    "Inventory the work each person has already submitted.",
+                    "Send the instructor a concise timeline and ask about a revised scope."
+                ],
+                "emotion_focused": [
+                    "Pause and acknowledge your anger.",
+                    "Focus on what you can control rather than blame.",
+                    "Take a walk to cool down after the group chat blows up.",
+                    "Write out your frustration in a private note."
+                ],
+                "social_support": [
+                    "Ask a remaining teammate to plan together.",
+                    "Talk to a friend about the conflict.",
+                    "Ask a classmate outside the group to listen while you vent.",
+                    "Spend time with someone who helps you feel less alone in the mess."
+                ],
+                "avoidance": [
+                    "Leave the group chat without a plan.",
+                    "Keep polishing a minor detail to avoid the main problem.",
+                    "Mute the group chat and leave the unfinished files alone.",
+                    "Busy yourself with unrelated homework whenever the project comes to mind."
+                ]
             }
-        ]
-    }
+        },
+        {
+            "id": "program_rejection",
+            "title": "Program Rejection",
+            "text": "You were rejected from the program you hoped to enter.",
+            "anxietyChange": 27,
+            "energyChange": -14,
+            "choices": {
+                "problem_focused": [
+                    "Review admission requirements for another attempt.",
+                    "Explore alternative programs that fit your goals.",
+                    "Check whether the program offers feedback or a waitlist.",
+                    "Map deadlines for two other programs that fit your goals."
+                ],
+                "emotion_focused": [
+                    "Give yourself permission to grieve the lost opportunity.",
+                    "Remember that a different route can still be meaningful.",
+                    "Name the part of the opportunity you are most sad to lose.",
+                    "Write down the qualities you brought to the application."
+                ],
+                "social_support": [
+                    "Ask an adviser to discuss alternative pathways.",
+                    "Share your disappointment with a supportive friend.",
+                    "Tell someone who saw how hard you worked on the application.",
+                    "Ask a mentor to share how they got through a rejection."
+                ],
+                "avoidance": [
+                    "Delete the decision and refuse to think about the future.",
+                    "Avoid all conversations about school.",
+                    "Archive the decision email and put off looking at other programs.",
+                    "Scroll through unrelated videos whenever you think about the application."
+                ]
+            }
+        },
+        {
+            "id": "required_course_cancelled",
+            "title": "Required Course Cancelled",
+            "text": "A required course was cancelled and your graduation plan is disrupted.",
+            "anxietyChange": 22,
+            "energyChange": -11,
+            "choices": {
+                "problem_focused": [
+                    "Check equivalent courses and scheduling options.",
+                    "Contact the department to revise your graduation plan.",
+                    "Ask whether a course substitution can meet the requirement.",
+                    "Check the next offering and rebuild your graduation timeline."
+                ],
+                "emotion_focused": [
+                    "Accept the uncertainty while you wait for answers.",
+                    "Take a walk to reduce frustration.",
+                    "Notice the frustration of having a plan change unexpectedly.",
+                    "Take a few minutes to ground yourself before opening your schedule."
+                ],
+                "social_support": [
+                    "Ask an adviser to explain substitution rules.",
+                    "Talk with another affected student for reassurance.",
+                    "Talk to a classmate whose graduation plans also changed.",
+                    "Ask a friend to listen while you explain what the delay means to you."
+                ],
+                "avoidance": [
+                    "Ignore registration deadlines.",
+                    "Keep following the old plan as if nothing changed.",
+                    "Close the timetable and leave the registration problem for later.",
+                    "Ignore the cancellation email and keep your old schedule pinned up."
+                ]
+            }
+        },
+        {
+            "id": "academic_integrity_allegation",
+            "title": "Academic Integrity Allegation",
+            "text": "You received a notice alleging academic misconduct.",
+            "anxietyChange": 32,
+            "energyChange": -18,
+            "choices": {
+                "problem_focused": [
+                    "Read the notice and gather relevant evidence.",
+                    "Prepare a factual timeline and follow the response procedure.",
+                    "Save dated drafts and notes relevant to the allegation.",
+                    "Read the hearing notice and mark the deadline to respond."
+                ],
+                "emotion_focused": [
+                    "Slow down and notice your fear before responding.",
+                    "Remind yourself that an allegation is not a final decision.",
+                    "Write down the worries that keep looping through your mind.",
+                    "Practice grounding before rereading the allegation."
+                ],
+                "social_support": [
+                    "Seek guidance from student advocacy services.",
+                    "Ask a trusted person to listen without judging.",
+                    "Reach out to a trusted person for emotional support before the meeting.",
+                    "Ask a student advocate to accompany you if the process permits it."
+                ],
+                "avoidance": [
+                    "Avoid opening correspondence about the case.",
+                    "Distract yourself until the response deadline passes.",
+                    "Dismiss each notice as it arrives to avoid thinking about the allegation.",
+                    "Fill your evening with chores to delay opening the case materials."
+                ]
+            }
+        },
+        {
+            "id": "overwhelming_final_deadlines",
+            "title": "Overwhelming Final Deadlines",
+            "text": "Several major assessments are due together and your progress is far behind.",
+            "anxietyChange": 26,
+            "energyChange": -18,
+            "choices": {
+                "problem_focused": [
+                    "Prioritize tasks by deadline and importance.",
+                    "Request realistic adjustments where possible.",
+                    "Rank the assessments by due date and grade weight.",
+                    "Choose the smallest task you can complete in the next half hour."
+                ],
+                "emotion_focused": [
+                    "Take a brief restorative break before starting.",
+                    "Challenge the thought that everything must be perfect.",
+                    "Take a few slow breaths when the deadline list feels overwhelming.",
+                    "Write a kinder response to the thought that you have already failed."
+                ],
+                "social_support": [
+                    "Ask a classmate to organize a study session.",
+                    "Tell someone you need encouragement rather than advice.",
+                    "Ask a friend to work quietly beside you for an hour.",
+                    "Tell someone you trust how exhausted you have been feeling."
+                ],
+                "avoidance": [
+                    "Avoid checking the deadlines.",
+                    "Switch repeatedly between easy tasks without finishing the urgent ones.",
+                    "Reorganize your desktop to put off starting the assessments.",
+                    "Keep streaming another episode whenever a deadline comes to mind."
+                ]
+            }
+        },
+        {
+            "id": "interrupted_semester",
+            "title": "Interrupted Semester",
+            "text": "A serious personal situation forces you to interrupt your semester.",
+            "anxietyChange": 30,
+            "energyChange": -19,
+            "choices": {
+                "problem_focused": [
+                    "Review deferral and leave options.",
+                    "Make a practical plan for returning when ready.",
+                    "Ask the registrar about a leave and the steps for returning.",
+                    "Record which assignments and credits can carry over."
+                ],
+                "emotion_focused": [
+                    "Allow yourself to feel the loss of your original plans.",
+                    "Reframe the interruption as time to recover.",
+                    "Let yourself feel disappointed about the semester you expected.",
+                    "Write down what you need emotionally from the next few days."
+                ],
+                "social_support": [
+                    "Speak to student services about available accommodations.",
+                    "Ask a trusted person for emotional support.",
+                    "Ask a friend to check in during the first week away.",
+                    "Tell a trusted classmate what kind of contact would feel manageable."
+                ],
+                "avoidance": [
+                    "Ignore all university messages.",
+                    "Pretend you can continue at the same pace without changes.",
+                    "Stop opening campus messages so the interruption feels less real.",
+                    "Leave your course materials packed away and put off the withdrawal forms."
+                ]
+            }
+        }
+    ],
+    "work": [
+        {
+            "id": "job_loss",
+            "title": "Job Loss",
+            "text": "You unexpectedly lost your job.",
+            "anxietyChange": 32,
+            "energyChange": -18,
+            "choices": {
+                "problem_focused": [
+                    "Update your resume and identify suitable openings.",
+                    "Review your finances and immediate obligations.",
+                    "Request a written summary of final pay and benefits.",
+                    "List recent accomplishments to use in your job search."
+                ],
+                "emotion_focused": [
+                    "Allow yourself to feel upset without self-blame.",
+                    "Take time to separate your identity from your job.",
+                    "Take an afternoon to absorb the shock before making decisions.",
+                    "Write down what you enjoyed about the role and what was hard."
+                ],
+                "social_support": [
+                    "Ask a former colleague about opportunities.",
+                    "Talk to someone you trust about the uncertainty.",
+                    "Call someone who knows what this job meant to you.",
+                    "Ask a former coworker to meet up and talk through the change."
+                ],
+                "avoidance": [
+                    "Avoid opening job-related messages.",
+                    "Distract yourself and postpone financial planning.",
+                    "Leave the separation paperwork untouched and fill the day with TV.",
+                    "Silence job alerts every time they remind you of the loss."
+                ]
+            }
+        },
+        {
+            "id": "work_conflict",
+            "title": "Serious Workplace Conflict",
+            "text": "A major conflict with a coworker threatens your working relationship.",
+            "anxietyChange": 25,
+            "energyChange": -14,
+            "choices": {
+                "problem_focused": [
+                    "Document the facts and arrange a calm conversation.",
+                    "Use an appropriate mediation process.",
+                    "Write down the specific incidents and their impact on the work.",
+                    "Request a private conversation with a concrete agenda."
+                ],
+                "emotion_focused": [
+                    "Take a break before responding in anger.",
+                    "Consider another interpretation of the conflict.",
+                    "Notice which part of the exchange is still upsetting you.",
+                    "Take a short walk before reading the thread again."
+                ],
+                "social_support": [
+                    "Ask a supervisor for practical guidance.",
+                    "Talk privately with a trusted friend.",
+                    "Ask a trusted colleague to listen without taking sides.",
+                    "Talk to a friend outside work about how the conflict felt."
+                ],
+                "avoidance": [
+                    "Refuse to communicate about the conflict.",
+                    "Pretend the conflict never happened.",
+                    "Avoid shared spaces so you never have to see your coworker.",
+                    "Let their messages pile up while you work on unrelated tasks."
+                ]
+            }
+        },
+        {
+            "id": "income_loss",
+            "title": "Income Reduction",
+            "text": "Your income has been significantly reduced.",
+            "anxietyChange": 28,
+            "energyChange": -16,
+            "choices": {
+                "problem_focused": [
+                    "Revise your budget around essential expenses.",
+                    "Explore alternative income or negotiate your workload.",
+                    "Calculate which regular expenses the reduced pay can cover.",
+                    "Ask payroll for a breakdown of what changed and when."
+                ],
+                "emotion_focused": [
+                    "Acknowledge the fear that financial uncertainty creates.",
+                    "Focus on small achievable steps rather than worst-case scenarios.",
+                    "Name the fear behind the urge to check your balance again.",
+                    "Take a quiet moment after you see the smaller deposit."
+                ],
+                "social_support": [
+                    "Ask a financial adviser about practical options.",
+                    "Share your worries with someone supportive.",
+                    "Tell a trusted person what feels uncertain about the cut.",
+                    "Ask someone close to keep you company while you face the news."
+                ],
+                "avoidance": [
+                    "Avoid looking at your bank balance.",
+                    "Continue spending without reviewing the change.",
+                    "Mute banking alerts to avoid seeing the lower deposits.",
+                    "Leave bills unopened and distract yourself with old shows."
+                ]
+            }
+        },
+        {
+            "id": "major_project_failure",
+            "title": "Major Project Failure",
+            "text": "A project you led has failed with serious consequences.",
+            "anxietyChange": 30,
+            "energyChange": -17,
+            "choices": {
+                "problem_focused": [
+                    "Identify the causes and prepare a recovery proposal.",
+                    "Communicate the impact and revise the project scope.",
+                    "Trace the point where the project fell short of its requirements.",
+                    "List which deliverables can still be salvaged and who owns them."
+                ],
+                "emotion_focused": [
+                    "Recognize your disappointment without calling yourself a failure.",
+                    "Take a short break before reflecting on lessons learned.",
+                    "Write about the difference between feeling responsible and feeling ashamed.",
+                    "Take a quiet break after the project review to let the tension ease."
+                ],
+                "social_support": [
+                    "Ask an experienced colleague to review your plan.",
+                    "Talk to a mentor about the emotional impact.",
+                    "Talk to someone who has led a project that fell apart.",
+                    "Ask a teammate to debrief how the experience felt for both of you."
+                ],
+                "avoidance": [
+                    "Avoid discussing the project results.",
+                    "Blame everyone else and refuse to reflect.",
+                    "Move the project thread out of sight and ignore follow-up questions.",
+                    "Fill your calendar with routine tasks so you can skip revisiting the project."
+                ]
+            }
+        },
+        {
+            "id": "unexpected_relocation",
+            "title": "Unexpected Relocation",
+            "text": "Your employer requires you to relocate to keep your position.",
+            "anxietyChange": 26,
+            "energyChange": -14,
+            "choices": {
+                "problem_focused": [
+                    "Compare relocation costs and employment alternatives.",
+                    "Ask whether remote work or another location is possible.",
+                    "Ask for the relocation deadline and any assistance in writing.",
+                    "Estimate housing and commuting costs near the new location."
+                ],
+                "emotion_focused": [
+                    "Give yourself time to process the uncertainty.",
+                    "Reflect on what matters most in your next decision.",
+                    "Give yourself room to feel sad about the routines you may lose.",
+                    "Write down what feels most unsettling about the move."
+                ],
+                "social_support": [
+                    "Ask family members to help evaluate logistics.",
+                    "Talk with a friend about leaving familiar surroundings.",
+                    "Call someone in your current city to talk about the prospect of leaving.",
+                    "Ask a friend who has moved for work to share how it felt."
+                ],
+                "avoidance": [
+                    "Ignore the relocation notice.",
+                    "Delay thinking about housing until the last moment.",
+                    "Dismiss relocation reminders and leave the decision unanswered.",
+                    "Keep browsing familiar places near home to put off looking at the new city."
+                ]
+            }
+        },
+        {
+            "id": "promotion_rejected",
+            "title": "Promotion Rejected",
+            "text": "You were passed over for a promotion you worked hard to earn.",
+            "anxietyChange": 23,
+            "energyChange": -11,
+            "choices": {
+                "problem_focused": [
+                    "Request specific feedback and development goals.",
+                    "Explore other roles that match your experience.",
+                    "Ask the hiring manager for two concrete areas to strengthen.",
+                    "Identify projects that would build the experience the role requires."
+                ],
+                "emotion_focused": [
+                    "Acknowledge your disappointment without harsh self-criticism.",
+                    "Recognize achievements independent of the promotion.",
+                    "Give yourself time to feel disappointed before reading the feedback.",
+                    "Write a private note about what you wanted from the promotion."
+                ],
+                "social_support": [
+                    "Ask a mentor to review your career plan.",
+                    "Share your frustration with a trusted person.",
+                    "Talk to a mentor who has been passed over before.",
+                    "Meet a friend after work and tell them how much you wanted the role."
+                ],
+                "avoidance": [
+                    "Avoid all feedback conversations.",
+                    "Withdraw from future opportunities out of embarrassment.",
+                    "Archive the decision and avoid reading the feedback invitation.",
+                    "Fill your week with easy tasks to avoid thinking about your next step."
+                ]
+            }
+        },
+        {
+            "id": "workplace_restructuring",
+            "title": "Workplace Restructuring",
+            "text": "A restructuring puts your role and responsibilities at risk.",
+            "anxietyChange": 28,
+            "energyChange": -15,
+            "choices": {
+                "problem_focused": [
+                    "Clarify which changes directly affect your role.",
+                    "Prepare a contingency plan for different outcomes.",
+                    "Ask which responsibilities and reporting lines are confirmed.",
+                    "Update your record of current projects and who depends on them."
+                ],
+                "emotion_focused": [
+                    "Accept that not every decision is within your control.",
+                    "Use a grounding exercise before reading updates.",
+                    "Step away from the rumor thread and notice what the uncertainty feels like.",
+                    "Write down which parts of the change are weighing on you."
+                ],
+                "social_support": [
+                    "Ask a manager for reliable information.",
+                    "Talk with a colleague about shared uncertainty.",
+                    "Check in with a trusted colleague about how the announcement landed.",
+                    "Tell a friend outside work what feels unsettled about your role."
+                ],
+                "avoidance": [
+                    "Avoid all company announcements.",
+                    "Rely on distraction instead of preparing.",
+                    "Skip the restructuring updates and hope your responsibilities stay the same.",
+                    "Hide the announcement thread and spend the afternoon sorting old files."
+                ]
+            }
+        },
+        {
+            "id": "major_work_error",
+            "title": "Major Work Error",
+            "text": "A serious mistake at work has affected an important client.",
+            "anxietyChange": 29,
+            "energyChange": -17,
+            "choices": {
+                "problem_focused": [
+                    "Report the mistake and propose corrective steps.",
+                    "Review procedures to prevent a repeat.",
+                    "Document the error and the client work it affected.",
+                    "Offer a correction with a timeline and a clear person responsible for each step."
+                ],
+                "emotion_focused": [
+                    "Pause to manage shame before taking action.",
+                    "Distinguish the mistake from your value as a person.",
+                    "Pause to settle the urge to replay the mistake before responding.",
+                    "Write down what you would say to a coworker who made the same mistake."
+                ],
+                "social_support": [
+                    "Ask an experienced teammate to check the correction.",
+                    "Seek reassurance from a trusted mentor.",
+                    "Tell a trusted colleague how rattled you feel after the error.",
+                    "Ask a mentor to share how they recovered emotionally from a serious mistake."
+                ],
+                "avoidance": [
+                    "Hide the mistake from those affected.",
+                    "Avoid checking the consequences.",
+                    "Leave the client thread unread and focus on routine paperwork.",
+                    "Avoid the project channel so you do not have to see the responses."
+                ]
+            }
+        },
+        {
+            "id": "unmanageable_workload",
+            "title": "Unmanageable Workload",
+            "text": "Your responsibilities have increased beyond what you can reasonably handle.",
+            "anxietyChange": 25,
+            "energyChange": -18,
+            "choices": {
+                "problem_focused": [
+                    "List priorities and negotiate deadlines.",
+                    "Propose redistributing tasks or reducing scope.",
+                    "List current commitments with realistic time estimates.",
+                    "Ask your manager to choose which tasks to defer or reassign."
+                ],
+                "emotion_focused": [
+                    "Take a short break and notice your exhaustion.",
+                    "Accept that having limits is normal.",
+                    "Take a brief pause and notice where you are carrying tension.",
+                    "Write down the expectations you feel pressured to meet."
+                ],
+                "social_support": [
+                    "Ask teammates for practical assistance.",
+                    "Tell a trusted person how overwhelmed you feel.",
+                    "Ask a teammate you trust to listen while you describe the pressure.",
+                    "Tell someone close how hard it has been to switch off after work."
+                ],
+                "avoidance": [
+                    "Ignore difficult assignments and hope they disappear.",
+                    "Keep busy with low-priority work instead.",
+                    "Focus on easy inbox replies while the biggest tasks pile up.",
+                    "Snooze deadline reminders and spend the afternoon tweaking low-priority files."
+                ]
+            }
+        },
+        {
+            "id": "business_closure",
+            "title": "Business Closure",
+            "text": "Your workplace is closing permanently.",
+            "anxietyChange": 33,
+            "energyChange": -20,
+            "choices": {
+                "problem_focused": [
+                    "Gather employment records and plan the transition.",
+                    "Review your next employment and financial options.",
+                    "Confirm your last working day and how to obtain employment records.",
+                    "Gather references before the workplace closes."
+                ],
+                "emotion_focused": [
+                    "Allow yourself to grieve the loss of a familiar workplace.",
+                    "Focus on the skills you can carry into a new role.",
+                    "Take time to acknowledge what you will miss about the workplace.",
+                    "Write down a memory from the job you want to keep."
+                ],
+                "social_support": [
+                    "Ask coworkers to exchange professional contacts.",
+                    "Talk with someone about the loss of routine.",
+                    "Meet a coworker and share what the closure means to each of you.",
+                    "Call someone who can listen while you process the news."
+                ],
+                "avoidance": [
+                    "Avoid all closure-related information.",
+                    "Pretend the closure will not affect you.",
+                    "Put the closure letter away and carry on as though the schedule will continue.",
+                    "Skip the final briefing and distract yourself with familiar routines."
+                ]
+            }
+        }
+    ],
+    "social": [
+        {
+            "id": "breakup",
+            "title": "Relationship Breakup",
+            "text": "An important romantic relationship has ended.",
+            "anxietyChange": 32,
+            "energyChange": -19,
+            "choices": {
+                "problem_focused": [
+                    "Arrange practical matters and set communication boundaries.",
+                    "Plan changes to shared routines and responsibilities.",
+                    "Arrange a time to exchange belongings.",
+                    "Update shared accounts and cancel plans you made together."
+                ],
+                "emotion_focused": [
+                    "Allow yourself to grieve without rushing recovery.",
+                    "Express your feelings in a private journal.",
+                    "Let yourself feel the loss without trying to solve it tonight.",
+                    "Write an unsent letter about what you will miss."
+                ],
+                "social_support": [
+                    "Ask a friend to spend time with you.",
+                    "Seek a supportive listener who respects your boundaries.",
+                    "Ask a friend to spend an evening with you.",
+                    "Tell someone you trust which parts of the day feel hardest now."
+                ],
+                "avoidance": [
+                    "Avoid every reminder while neglecting daily needs.",
+                    "Keep distracting yourself rather than acknowledging the loss.",
+                    "Fill every quiet moment with another show so you never sit with the breakup.",
+                    "Leave messages about shared belongings unread and keep scrolling."
+                ]
+            }
+        },
+        {
+            "id": "family_illness",
+            "title": "Family Member Seriously Ill",
+            "text": "A close family member has become seriously ill.",
+            "anxietyChange": 35,
+            "energyChange": -22,
+            "choices": {
+                "problem_focused": [
+                    "Organize practical caregiving tasks within your capacity.",
+                    "Clarify available support and what help is needed.",
+                    "Write down questions to raise at the next family update.",
+                    "Coordinate a schedule for visits and practical errands."
+                ],
+                "emotion_focused": [
+                    "Acknowledge fear and uncertainty without trying to control everything.",
+                    "Take a quiet moment to process your feelings.",
+                    "Take a quiet moment to acknowledge how frightened you are.",
+                    "Write about what feels uncertain after hearing the news."
+                ],
+                "social_support": [
+                    "Ask relatives to share practical responsibilities.",
+                    "Talk to someone who can listen compassionately.",
+                    "Call a relative who would understand how the news hit you.",
+                    "Ask a friend to take a walk with you while you talk about your worries."
+                ],
+                "avoidance": [
+                    "Avoid all updates even when a response is needed.",
+                    "Keep yourself constantly busy to avoid feeling upset.",
+                    "Mute the family chat so you can avoid hearing updates.",
+                    "Pack your free time with distractions to put off returning calls."
+                ]
+            }
+        },
+        {
+            "id": "friendship_loss",
+            "title": "Loss of a Close Friend",
+            "text": "A close friendship has ended unexpectedly.",
+            "anxietyChange": 29,
+            "energyChange": -17,
+            "choices": {
+                "problem_focused": [
+                    "Clarify misunderstandings if the other person is willing.",
+                    "Adjust your routines and respect the new boundaries.",
+                    "Decide how to handle the commitments you still share.",
+                    "Set a clear boundary for contact at mutual gatherings."
+                ],
+                "emotion_focused": [
+                    "Allow yourself to feel sadness about the friendship.",
+                    "Reflect on meaningful memories without blaming yourself.",
+                    "Make room for the sadness when an old memory comes up.",
+                    "Write privately about what you valued in the friendship."
+                ],
+                "social_support": [
+                    "Reach out to another trusted friend.",
+                    "Ask someone to listen as you process the loss.",
+                    "Tell a friend outside the group how the loss has affected you.",
+                    "Ask someone you trust to keep you company on a day you used to spend together."
+                ],
+                "avoidance": [
+                    "Withdraw from all your other friendships.",
+                    "Pretend the friendship never mattered.",
+                    "Skip every familiar place so you do not have to think about the friendship.",
+                    "Keep yourself busy with short videos when messages from mutual friends arrive."
+                ]
+            }
+        },
+        {
+            "id": "family_conflict",
+            "title": "Family Conflict",
+            "text": "A serious family disagreement has disrupted your relationships.",
+            "anxietyChange": 27,
+            "energyChange": -15,
+            "choices": {
+                "problem_focused": [
+                    "Identify the specific issue and propose a calm discussion.",
+                    "Set boundaries around conversations that become hostile.",
+                    "Identify one specific issue to discuss when everyone is calmer.",
+                    "Set a boundary for how you will handle heated family messages."
+                ],
+                "emotion_focused": [
+                    "Take time to settle strong emotions before responding.",
+                    "Recognize that you cannot control every family member’s reaction.",
+                    "Write down which part of the disagreement hurt most.",
+                    "Take a short walk to let the tension ease before returning home."
+                ],
+                "social_support": [
+                    "Ask a neutral relative to help facilitate communication.",
+                    "Talk to someone outside the conflict for emotional support.",
+                    "Talk to someone outside the conflict who can hear you out.",
+                    "Ask a trusted relative to check in after the next family gathering."
+                ],
+                "avoidance": [
+                    "Ignore every family message indefinitely.",
+                    "Avoid the issue by repeatedly changing the subject.",
+                    "Ignore messages about the disagreement and hope they stop coming.",
+                    "Stay out as long as you can to avoid running into anyone involved."
+                ]
+            }
+        },
+        {
+            "id": "moving_away",
+            "title": "Moving Away",
+            "text": "You have to move away from your established support network.",
+            "anxietyChange": 26,
+            "energyChange": -15,
+            "choices": {
+                "problem_focused": [
+                    "Plan ways to stay in touch and meet people locally.",
+                    "Organize practical steps for the move.",
+                    "Set up a regular call with the people you want to stay close to.",
+                    "Find a local group tied to something you already enjoy."
+                ],
+                "emotion_focused": [
+                    "Acknowledge sadness about leaving familiar people.",
+                    "Reflect on possibilities in the new environment.",
+                    "Make a small keepsake from somewhere you will miss.",
+                    "Let yourself feel homesick when a familiar routine comes to mind."
+                ],
+                "social_support": [
+                    "Ask friends to schedule regular calls.",
+                    "Tell someone how anxious the transition feels.",
+                    "Tell a close friend what feels hardest about leaving.",
+                    "Ask someone who moved away to talk about their first few weeks."
+                ],
+                "avoidance": [
+                    "Avoid saying goodbye to anyone.",
+                    "Refuse to explore any new social opportunities.",
+                    "Leave messages from friends unanswered so you do not have to face the goodbye.",
+                    "Spend your time revisiting old photos and put off unpacking."
+                ]
+            }
+        },
+        {
+            "id": "loss_of_housing",
+            "title": "Loss of Housing",
+            "text": "You can no longer stay in your current home.",
+            "anxietyChange": 35,
+            "energyChange": -22,
+            "choices": {
+                "problem_focused": [
+                    "Identify temporary housing and essential next steps.",
+                    "Review housing resources and important documents.",
+                    "List available places to stay and confirm where you can sleep tonight.",
+                    "Gather essential documents and make a plan for belongings."
+                ],
+                "emotion_focused": [
+                    "Take a moment to manage panic before planning.",
+                    "Focus on the next manageable decision.",
+                    "Take a moment to settle your breathing when the uncertainty hits.",
+                    "Name what you are afraid of losing beyond the physical space."
+                ],
+                "social_support": [
+                    "Ask a trusted person for temporary practical help.",
+                    "Tell someone how frightening the situation feels.",
+                    "Tell a trusted person what it feels like to lose your home.",
+                    "Ask a friend to sit with you while you absorb the news."
+                ],
+                "avoidance": [
+                    "Avoid opening housing-related notices.",
+                    "Distract yourself while postponing essential arrangements.",
+                    "Keep the notice out of sight and put off packing.",
+                    "Spend the evening watching shows to avoid returning housing calls."
+                ]
+            }
+        },
+        {
+            "id": "betrayal_of_trust",
+            "title": "Betrayal of Trust",
+            "text": "Someone you trusted has shared private information without permission.",
+            "anxietyChange": 28,
+            "energyChange": -16,
+            "choices": {
+                "problem_focused": [
+                    "Clarify what was shared and set privacy boundaries.",
+                    "Decide what contact is appropriate going forward.",
+                    "Identify who received the information and ask them to stop sharing it.",
+                    "Review what access the person still has to your private information."
+                ],
+                "emotion_focused": [
+                    "Acknowledge anger and hurt without reacting immediately.",
+                    "Remind yourself that another person’s behavior does not define you.",
+                    "Write about the anger before deciding how to respond.",
+                    "Let yourself acknowledge the hurt without rushing to forgive."
+                ],
+                "social_support": [
+                    "Ask a trusted person for advice about boundaries.",
+                    "Share your feelings with someone who respects confidentiality.",
+                    "Tell a trusted person outside the group how exposed you feel.",
+                    "Ask a friend to keep you company after a difficult conversation about the breach."
+                ],
+                "avoidance": [
+                    "Avoid all social contact out of embarrassment.",
+                    "Pretend nothing happened despite feeling unsafe.",
+                    "Avoid the messages about what was shared and switch to another app.",
+                    "Pretend everything is fine whenever the breach comes up."
+                ]
+            }
+        },
+        {
+            "id": "social_exclusion",
+            "title": "Social Exclusion",
+            "text": "You have been excluded from a group that was important to you.",
+            "anxietyChange": 26,
+            "energyChange": -14,
+            "choices": {
+                "problem_focused": [
+                    "Ask for clarification if a respectful conversation is possible.",
+                    "Look for other communities that match your interests.",
+                    "Ask the organizer privately whether your exclusion was intentional.",
+                    "Decide which group activities you still want access to and clarify how to join them."
+                ],
+                "emotion_focused": [
+                    "Recognize the pain of rejection without assuming everyone dislikes you.",
+                    "Reflect on relationships where you feel valued.",
+                    "Write down what being left out brought up for you.",
+                    "Take a moment to acknowledge the sting before checking the group chat again."
+                ],
+                "social_support": [
+                    "Ask a friend to join you in another activity.",
+                    "Tell a trusted person about your feelings of isolation.",
+                    "Tell a friend outside the group what it felt like to be left out.",
+                    "Ask someone who knows you well to spend time with you after the news."
+                ],
+                "avoidance": [
+                    "Stop attending every social activity.",
+                    "Spend hours distracting yourself from the rejection.",
+                    "Keep refreshing unrelated feeds to avoid thinking about the group.",
+                    "Mute all updates and leave related invitations unopened."
+                ]
+            }
+        },
+        {
+            "id": "caregiving_responsibility",
+            "title": "Caregiving Responsibility",
+            "text": "You suddenly become responsible for supporting a dependent relative.",
+            "anxietyChange": 30,
+            "energyChange": -21,
+            "choices": {
+                "problem_focused": [
+                    "Create a realistic schedule of care tasks.",
+                    "Identify services and responsibilities that can be shared.",
+                    "List the new responsibilities and identify which ones can be shared.",
+                    "Set up a calendar for the relative's appointments and daily needs."
+                ],
+                "emotion_focused": [
+                    "Accept that feeling overwhelmed does not mean you lack care.",
+                    "Make time for a short restorative activity.",
+                    "Give yourself space to admit which part of the change feels hardest.",
+                    "Take a few quiet minutes to settle after a demanding caregiving task."
+                ],
+                "social_support": [
+                    "Ask relatives to share specific tasks.",
+                    "Talk with a supportive person about your emotional burden.",
+                    "Talk to someone who understands what caregiving feels like.",
+                    "Ask a friend to check in with you at the end of a difficult day."
+                ],
+                "avoidance": [
+                    "Avoid discussing the new responsibilities.",
+                    "Keep busy with unrelated activities while tasks accumulate.",
+                    "Snooze the care planning reminders and turn on a show.",
+                    "Leave family messages about scheduling unopened while you do unrelated chores."
+                ]
+            }
+        },
+        {
+            "id": "major_friendship_conflict",
+            "title": "Major Friendship Conflict",
+            "text": "A serious disagreement threatens an important friendship.",
+            "anxietyChange": 25,
+            "energyChange": -14,
+            "choices": {
+                "problem_focused": [
+                    "Arrange a calm conversation about the specific disagreement.",
+                    "Propose a boundary or compromise that respects both people.",
+                    "Ask to talk privately about the moment the disagreement started.",
+                    "Decide what you can apologize for and what boundary you need to raise."
+                ],
+                "emotion_focused": [
+                    "Take time to cool down before replying.",
+                    "Consider whether assumptions are intensifying your feelings.",
+                    "Write down what hurt before you try to explain it out loud.",
+                    "Take a few minutes to name the anger and worry separately."
+                ],
+                "social_support": [
+                    "Ask a neutral friend for perspective.",
+                    "Talk to someone who can listen without taking sides.",
+                    "Talk to a trusted person outside the dispute about how it affected you.",
+                    "Ask a friend who can respect both sides to listen while you process it."
+                ],
+                "avoidance": [
+                    "Ignore the friend’s messages without explaining.",
+                    "Distract yourself and avoid deciding how to respond.",
+                    "Let the unread conversation sink down your inbox and leave it there.",
+                    "Fill the time you would usually spend together so you can avoid thinking about the argument."
+                ]
+            }
+        }
+    ]
 }
