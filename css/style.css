@@ -74,6 +74,9 @@ canvas {
 }
 
 #characterBar button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     padding: 15px 25px;
     background-color: white;
     color: black;
@@ -81,10 +84,69 @@ canvas {
     border-radius: 8px;
     font-size: 16px;
     cursor: pointer;
+    justify-content: center;
+    gap: 5px;
 }
 
 #characterBar button:hover {
     background-color: #ffe598;
+}
+
+.characterAvatar {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+}
+
+/* Character status */
+.characterStatus {
+    display: block;
+    width: 100%;
+    min-width: 120px;
+    text-align: left;
+    font-size: 12px;
+}
+
+/* Display each status on a new line */
+.characterStatus>span {
+    display: block;
+}
+
+/* Status bar background */
+.statusBar {
+    width: 100%;
+    height: 8px;
+    background-color: #e8e8e8;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 4px;
+    margin-bottom: 8px;
+}
+
+/* Status bar fill */
+.anxietyBar,
+.energyBar,
+.healthBar {
+    display: block;
+    width: 0%;
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.3s;
+}
+
+/* Anxiety color */
+.anxietyBar {
+    background-color: #df8c96;
+}
+
+/* Energy color */
+.energyBar {
+    background-color: #dfbf70;
+}
+
+/* Health color */
+.healthBar {
+    background-color: #91c7a0;
 }
 
 /* warning box */

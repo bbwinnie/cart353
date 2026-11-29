@@ -32,6 +32,7 @@ const choiceContainer = document.getElementById("choiceContainer");
 
 //get the characterBar 
 const characterBar = document.getElementById("characterBar");
+const characterStatusTemplate = document.getElementById("characterStatusTemplate");
 
 //get the warningBox
 const warningBox = document.getElementById("warningBox");
@@ -399,7 +400,28 @@ for (let twinkle of twinkles) {
 
     //create the character button
     let button = document.createElement("button");
-    button.textContent = twinkle.name;
+
+    //create the character avatar
+    let avatar = document.createElement("img");
+    avatar.src = twinkle.image.src;
+    avatar.className = "characterAvatar";
+
+    //create the character name
+    let name = document.createElement("span");
+    name.textContent = twinkle.name;
+
+    //add the avatar and name to the button
+    button.appendChild(avatar);
+    button.appendChild(name);
+
+    //clone the character status template
+    let status = characterStatusTemplate.content.firstElementChild.cloneNode(true);
+
+    //add the status to the button
+    button.appendChild(status);
+
+    //store the status element
+    twinkle.status = status;
 
     button.addEventListener("click", function () {
         openChoiceBox(twinkle);
@@ -1017,6 +1039,19 @@ function updateRoomBehavior(twinkle) {
 
 }
 
+//update the character status card
+function updateCharacterStatus(twinkle) {
+    // update the displayed values
+    twinkle.status.querySelector(".anxietyValue").textContent = twinkle.anxiety;
+    twinkle.status.querySelector(".energyValue").textContent = twinkle.energy;
+    twinkle.status.querySelector(".healthValue").textContent = twinkle.health;
+
+    //update the bar width
+    twinkle.status.querySelector(".anxietyBar").style.width = twinkle.anxiety + "%";
+    twinkle.status.querySelector(".energyBar").style.width = twinkle.energy + "%";
+    twinkle.status.querySelector(".healthBar").style.width = twinkle.health + "%";
+}
+
 function animate() {
 
     //clear canvas
@@ -1136,6 +1171,9 @@ function animate() {
 
         //update the movement and room behavior
         updateRoomBehavior(twinkle);
+
+        //update the character status card
+        updateCharacterStatus(twinkle);
     }
 
     //compare every pair of Twinkles
