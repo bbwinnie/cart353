@@ -39,6 +39,11 @@ const warningBox = document.getElementById("warningBox");
 const warningTitle = document.getElementById("warningTitle");
 const warningText = document.getElementById("warningText");
 
+//get recovery tips elements
+const tipsButton = document.getElementById("tipsButton");
+const tipsBox = document.getElementById("tipsBox");
+const closeTipsButton = document.getElementById("closeTipsButton");
+
 //display the theme information
 themeTitle.textContent = currentThemeData.title;
 themeText.textContent = currentThemeData.text;
@@ -48,6 +53,16 @@ currentTheme.textContent = currentThemeData.title;
 startThemeBtn.addEventListener("click", function () {
     themeIntro.style.display = "none";
     themeDisplay.style.display = "block";
+})
+
+//open the recovery tips
+tipsButton.addEventListener("click", function () {
+    tipsBox.style.display = "block";
+})
+
+//close the recovery tips
+closeTipsButton.addEventListener("click", function () {
+    tipsBox.style.display = "none";
 })
 
 //5 Twinkle characters with different personalities and properties 
@@ -100,6 +115,8 @@ let twinkles = [
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
+
+        assistedRecovery: false,
     },
     {
         //basic information
@@ -775,8 +792,16 @@ function updateRoomEnergy(twinkle) {
     twinkle.energy += energyChange * elapsedSeconds;
 
     //reduce anxiety in the rest room
-    if (roomType === "rest") {
-        twinkle.anxiety -= elapsedSeconds;
+    if (roomType === "rest" && twinkle.anxiety > 30) {
+        let recoveryRate = 0.5;
+
+        //faster recovery with player assistance
+        if (twinkle.assistedRecovery === true) {
+            recoveryRate = 2;
+        }
+
+        //reduce anxiety to a minimum of 30
+        twinkle.anxiety = Math.max(30, twinkle.anxiety - recoveryRate * elapsedSeconds);
     }
 
     //keep all values between 0 and 100
@@ -1003,6 +1028,9 @@ function updateRoomBehavior(twinkle) {
             twinkle.majorEventResolved = false;
             twinkle.copingChoices = [];
 
+            //reset player-assisted recovery
+            twinkle.assistedRecovery = false;
+
             //choose the next destination
             chooseNextActivity(twinkle);
         }
@@ -1042,7 +1070,7 @@ function updateRoomBehavior(twinkle) {
 //update the character status card
 function updateCharacterStatus(twinkle) {
     // update the displayed values
-    twinkle.status.querySelector(".anxietyValue").textContent = twinkle.anxiety;
+    twinkle.status.querySelector(".anxietyValue").textContent = Math.round(twinkle.anxiety);
     twinkle.status.querySelector(".energyValue").textContent = twinkle.energy;
     twinkle.status.querySelector(".healthValue").textContent = twinkle.health;
 
@@ -1095,36 +1123,12 @@ function animate() {
             twinkle.y
         )
 
-        ctx.fillText(
-            "Anxiety: " + twinkle.anxiety,
-            twinkle.x + 40,
-            twinkle.y + 25
-        );
-
         // ctx.fillText(
         //     "personality:" + twinkle.personality,
         //     twinkle.x + 40,
         //     twinkle.y + 50
         // );
 
-        // Display the current character state
-        ctx.fillText(
-            "State: " + twinkle.state,
-            twinkle.x + 40,
-            twinkle.y + 75
-        );
-
-        ctx.fillText(
-            "Energy: " + twinkle.energy,
-            twinkle.x + 40,
-            twinkle.y + 100
-        );
-
-        ctx.fillText(
-            "Health: " + twinkle.health,
-            twinkle.x + 40,
-            twinkle.y + 125
-        );
 
         // Display the current daily event
         if (Date.now() < twinkle.dailyMessageUntil) {
