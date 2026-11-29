@@ -376,7 +376,28 @@ const copingEffects = {
     },
 }
 
+let characterImages = [
+    "/assets/characters/twinkleBlue.png",
+    "/assets/characters/twinkleGreen.png",
+    "/assets/characters/twinklePink.png",
+    "/assets/characters/twinklePurple.png",
+    "/assets/characters/twinkleYellow.png",
+]
+
+
 for (let twinkle of twinkles) {
+
+    //randomly select a character image
+    let randomIndex = Math.floor(Math.random() * characterImages.length);
+
+    //load the selected image
+    twinkle.image = new Image();
+    twinkle.image.src = characterImages[randomIndex];
+
+    //remove the selected image to avoid duplicated
+    characterImages.splice(randomIndex, 1);
+
+    //create the character button
     let button = document.createElement("button");
     button.textContent = twinkle.name;
 
@@ -448,7 +469,7 @@ canvas.addEventListener("click", function (event) {
 })
 
 //set the avoidance warning box
-function showAvoidanceWarning(twinkle) {
+function showAvoidanceWarning(twinkle, anxietyChange) {
     warningTitle.textContent = twinkle.name;
     warningText.textContent =
         "Anxiety: +" + anxietyChange +
@@ -1023,11 +1044,12 @@ function animate() {
             twinkle.speedMultiplier = 2.8;
         }
 
-        //draw each Twinkle as an circle
-        ctx.beginPath();
-        ctx.arc(twinkle.x, twinkle.y, 30, 0, 2 * Math.PI);
-        ctx.fillStyle = twinkle.color;
-        ctx.fill();
+        //draw the character image
+        let size = 90;
+
+        if (twinkle.image.complete && twinkle.image.naturalWidth > 0) {
+            ctx.drawImage(twinkle.image, twinkle.x - size / 2, twinkle.y - size / 2, size, size);
+        }
 
         ctx.fillStyle = "white";
         ctx.font = "20px Arial";
@@ -1310,7 +1332,7 @@ function applyCopingChoice(twinkle, choice) {
 
         //schedule.anxiety rebound after 30 seconds
         if (twinkle.avoidanceReboundAt === 0) {
-            twinkle.avoidanceReboundAt = currentTime + 3000;
+            twinkle.avoidanceReboundAt = currentTime + 30000;
         }
 
         //increase vulnerability to the next major stress event
