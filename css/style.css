@@ -86,3 +86,21 @@ canvas {
 #characterBar button:hover {
     background-color: #ffe598;
 }
+
+/* warning box */
+#warningBox {
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 245, 245, 0.95);
+    color: #8b1e1e;
+    border: 2px solid #d66;
+    padding: 20px 30px;
+    border-radius: 12px;
+    display: none;
+    z-index: 30;
+    text-align: center;
+    min-width: 300px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}

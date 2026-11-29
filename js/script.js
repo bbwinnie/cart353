@@ -33,6 +33,11 @@ const choiceContainer = document.getElementById("choiceContainer");
 //get the characterBar 
 const characterBar = document.getElementById("characterBar");
 
+//get the warningBox
+const warningBox = document.getElementById("warningBox");
+const warningTitle = document.getElementById("warningTitle");
+const warningText = document.getElementById("warningText");
+
 //display the theme information
 themeTitle.textContent = currentThemeData.title;
 themeText.textContent = currentThemeData.text;
@@ -90,6 +95,10 @@ let twinkles = [
         majorEventResolved: false,
         copingChoices: [],
         copingHistory: [],
+
+        //avoidance properties 
+        avoidanceReboundAt: 0,
+        avoidanceStressUntil: 0,
     },
     {
         //basic information
@@ -135,6 +144,10 @@ let twinkles = [
         majorEventResolved: false,
         copingChoices: [],
         copingHistory: [],
+
+        //avoidance properties 
+        avoidanceReboundAt: 0,
+        avoidanceStressUntil: 0,
     },
     {
         //basic information
@@ -180,6 +193,10 @@ let twinkles = [
         majorEventResolved: false,
         copingChoices: [],
         copingHistory: [],
+
+        //avoidance properties 
+        avoidanceReboundAt: 0,
+        avoidanceStressUntil: 0,
 
     },
     {
@@ -227,6 +244,10 @@ let twinkles = [
         copingChoices: [],
         copingHistory: [],
 
+        //avoidance properties 
+        avoidanceReboundAt: 0,
+        avoidanceStressUntil: 0,
+
     },
     {
         //basic information
@@ -272,6 +293,10 @@ let twinkles = [
         majorEventResolved: false,
         copingChoices: [],
         copingHistory: [],
+
+        //avoidance properties 
+        avoidanceReboundAt: 0,
+        avoidanceStressUntil: 0,
 
     }];
 
@@ -421,6 +446,19 @@ canvas.addEventListener("click", function (event) {
     }
 
 })
+
+//set the avoidance warning box
+function showAvoidanceWarning(twinkle) {
+    warningTitle.textContent = twinkle.name;
+    warningText.textContent =
+        "Anxiety: +" + anxietyChange +
+        " | Avoidance gave short-term relief, but the stress came back.";
+    warningBox.style.display = "block";
+
+    setTimeout(function () {
+        warningBox.style.display = "none";
+    }, 3000);
+}
 
 //set random starting positions for all twinkles
 function initializeTwinkles() {
@@ -706,11 +744,43 @@ function updateRoomEnergy(twinkle) {
     twinkle.lastEnergyUpdate += elapsedSeconds * 1000;
 }
 
+//update delayed avoidance effects
+function updateAvoidanceEffects(twinkle) {
+    let currentTime = Date.now();
+
+    //check if the anxiety rebound is due 
+    if (twinkle.avoidanceReboundAt > 0 && currentTime >= twinkle.avoidanceReboundAt) {
+
+        // Record the previous anxiety
+        let previousAnxiety = twinkle.anxiety;
+
+        // Increase anxiety
+        twinkle.anxiety = Math.min(100, twinkle.anxiety + 20);
+
+        // Calculate the actual anxiety change
+        let anxietyChange = twinkle.anxiety - previousAnxiety;
+
+        // Display the warning
+        showAvoidanceWarning(twinkle, anxietyChange);
+
+        // Clear the rebound timer
+        twinkle.avoidanceReboundAt = 0;
+    }
+
+    //clear expired stress vulnerability
+    if (currentTime >= twinkle.avoidanceStressUntil) {
+        twinkle.avoidanceStressUntil = 0;
+    }
+
+
+}
+
 //apply stress based on the energy level
 function applyStress(twinkle, amount) {
 
     let multiplier = 1;
 
+    //energy-based stress multiplier
     if (twinkle.energy < 20) {
         multiplier = 2;
     } else if (twinkle.energy < 40) {
@@ -719,6 +789,13 @@ function applyStress(twinkle, amount) {
         multiplier = 1.2;
     }
 
+    //check the delayed effect of avoidance
+    if (Date.now() < twinkle.avoidanceStressUntil) {
+        multiplier = 2;
+
+        //only affect the next major stress event
+        twinkle.avoidanceStressUntil = 0;
+    }
     //calculate the actual stress
     let stress = Math.round(amount * multiplier);
 
@@ -930,6 +1007,8 @@ function animate() {
 
     //loop through each Twinkle
     for (let twinkle of twinkles) {
+        //check delayed avoidance effects
+        updateAvoidanceEffects(twinkle);
 
         // Change speed based on anxiety
         if (twinkle.anxiety < 20) {
@@ -1224,6 +1303,21 @@ function applyCopingChoice(twinkle, choice) {
         anxietyChange: anxietyChange,
         energyChange: energyChange
     });
+
+    //set delayed effects for avoidance
+    if (copingType === "avoidance") {
+        let currentTime = Date.now();
+
+        //schedule.anxiety rebound after 30 seconds
+        if (twinkle.avoidanceReboundAt === 0) {
+            twinkle.avoidanceReboundAt = currentTime + 3000;
+        }
+
+        //increase vulnerability to the next major stress event
+        if (twinkle.avoidanceStressUntil <= currentTime) {
+            twinkle.avoidanceStressUntil = currentTime + 60000;
+        }
+    }
 
     //mark the event as resolved
     twinkle.majorEventResolved = true;
