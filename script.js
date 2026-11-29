@@ -54,9 +54,8 @@ let twinkles = [
 
         //emotion properties
         anxiety: 30,
-        energy: 80,
-        preparation: 30,
-        socialSupport: 20,
+        energy: 85,
+        health: 100,
 
         //movement properties
         x: 100,
@@ -75,6 +74,7 @@ let twinkles = [
         targetRoom: null,
         arrivalTime: 0,
         stayDuration: 15000,
+        lastEnergyUpdate: 0,
 
     },
     {
@@ -85,9 +85,8 @@ let twinkles = [
 
         //emotion properties
         anxiety: 60,
-        energy: 80,
-        preparation: 30,
-        socialSupport: 20,
+        energy: 65,
+        health: 100,
 
         //movement properties
         x: 200,
@@ -106,6 +105,7 @@ let twinkles = [
         targetRoom: null,
         arrivalTime: 0,
         stayDuration: 15000,
+        lastEnergyUpdate: 0,
 
     },
     {
@@ -116,9 +116,8 @@ let twinkles = [
 
         //emotion properties
         anxiety: 40,
-        energy: 80,
-        preparation: 30,
-        socialSupport: 20,
+        energy: 90,
+        health: 100,
 
         //movement properties
         x: 240,
@@ -137,6 +136,7 @@ let twinkles = [
         targetRoom: null,
         arrivalTime: 0,
         stayDuration: 15000,
+        lastEnergyUpdate: 0,
 
     },
     {
@@ -147,9 +147,8 @@ let twinkles = [
 
         //emotion properties
         anxiety: 70,
-        energy: 80,
-        preparation: 30,
-        socialSupport: 20,
+        energy: 75,
+        health: 100,
 
         //movement properties
         x: 400,
@@ -168,10 +167,10 @@ let twinkles = [
         targetRoom: null,
         arrivalTime: 0,
         stayDuration: 15000,
+        lastEnergyUpdate: 0,
 
     },
     {
-
         //basic information
         name: "Twinkle E",
         personality: "needs_space",
@@ -180,8 +179,7 @@ let twinkles = [
         //emotion properties
         anxiety: 20,
         energy: 80,
-        preparation: 30,
-        socialSupport: 20,
+        health: 100,
 
         //movement properties
         x: 500,
@@ -200,7 +198,42 @@ let twinkles = [
         targetRoom: null,
         arrivalTime: 0,
         stayDuration: 15000,
+        lastEnergyUpdate: 0,
     }];
+
+//energy changes per second based on personality and room
+const roomEnergyEffects = {
+    social: {
+        study: -1,
+        work: -1,
+        social: -1,
+        rest: 2
+    },
+    sensitive: {
+        study: -1,
+        work: -2,
+        social: -1,
+        rest: 2
+    },
+    independent: {
+        study: -1,
+        work: -1,
+        social: -1,
+        rest: 2
+    },
+    perfectionist: {
+        study: -2,
+        work: -2,
+        social: -1,
+        rest: 2
+    },
+    need_space: {
+        study: -1,
+        work: -1,
+        social: -2,
+        rest: 3
+    },
+}
 
 for (let twinkle of twinkles) {
     let button = document.createElement("button");
@@ -322,6 +355,16 @@ function chooseNextRoom(twinkle) {
 
     let targetRoom = availableRooms[randomIndex];
 
+    if (twinkle.energy < 30) {
+
+        for (let room of availableRooms) {
+            if (room.type === "rest") {
+                targetRoom = room;
+                break;
+            }
+        }
+    }
+
     //store the target room
     twinkle.targetRoom = targetRoom;
 
@@ -385,6 +428,47 @@ function moveTwinkle(twinkle) {
     }
 }
 
+function updateRoomEnergy(twinkle) {
+
+    //get the current time
+    let currentTime = Math.min(
+        Date.now(),
+        twinkle.arrivalTime + twinkle.stayDuration
+    );
+
+    //calculate the elapsed seconds
+    let elapsedSeconds = Math.floor(
+        (currentTime - twinkle.lastEnergyUpdate) / 1000
+    );
+
+    //only update once per second
+    if (elapsedSeconds < 1) {
+        return;
+    }
+
+    //get the personality and room type
+    let personality = twinkle.personality;
+    let roomType = twinkle.currentRoom.type;
+
+    //get the energy change
+    let energyChange = roomEnergyEffects[personality][roomType];
+
+    //update the energy value
+    twinkle.energy += energyChange * elapsedSeconds;
+
+    //reduce anxiety in the rest room
+    if (roomType = "rest") {
+        twinkle.anxiety -= elapsedSeconds;
+    }
+
+    //keep all values between 0 and 100
+    twinkle.energy = Math.max(0, Math.min(100, twinkle.energy));
+    twinkle.anxiety = Math.max(0, Math.min(100, twinkle.anxiety));
+
+    //update the recorded time
+    twinkle.lastEnergyUpdate += elapsedSeconds * 1000;
+}
+
 //update the room behavior of each twinkle
 function updateRoomBehavior(twinkle) {
 
@@ -402,8 +486,14 @@ function updateRoomBehavior(twinkle) {
             twinkle.state = "staying";
             //record the arrvial time
             twinkle.arrivalTime = Date.now();
+            //initialize the energy update time
+            twinkle.lastEnergyUpdate = twinkle.arrivalTime;
         }
     } else if (twinkle.state === "staying") {
+
+        //update energy during the stay
+        updateRoomEnergy(twinkle);
+
         //calculate how long the twinkle has stayed
         let elapsedTime = Date.now() - twinkle.arrivalTime;
 
@@ -473,6 +563,18 @@ function animate() {
             "State: " + twinkle.state,
             twinkle.x + 40,
             twinkle.y + 75
+        );
+
+        ctx.fillText(
+            "Energy: " + twinkle.energy,
+            twinkle.x + 40,
+            twinkle.y + 100
+        );
+
+        ctx.fillText(
+            "Health: " + twinkle.health,
+            twinkle.x + 40,
+            twinkle.y + 125
         );
 
         //update the movement and room behavior
