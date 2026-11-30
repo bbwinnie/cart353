@@ -395,11 +395,11 @@ const copingEffects = {
 }
 
 let characterImages = [
-    "/assets/characters/twinkleBlue.png",
-    "/assets/characters/twinkleGreen.png",
-    "/assets/characters/twinklePink.png",
-    "/assets/characters/twinklePurple.png",
-    "/assets/characters/twinkleYellow.png",
+    "./assets/images/characters/twinkleBlue.png",
+    "./assets/images/characters/twinkleGreen.png",
+    "./assets/images/characters/twinklePink.png",
+    "./assets/images/characters/twinklePurple.png",
+    "./assets/images/characters/twinkleYellow.png",
 ]
 
 
@@ -457,7 +457,7 @@ let selectedTwinkle = null;
 let eventsData = {};
 
 //load the events and coping choices from JSON
-fetch("/assets/twinkleEventsChoice.json")
+fetch("./assets/twinkleEventsChoice.json")
     .then(response => response.json())
     .then(data => {
         eventsData = data;
@@ -466,7 +466,7 @@ fetch("/assets/twinkleEventsChoice.json")
 
 let dailyEventsData = {};
 
-fetch("/assets/dailyEvents.json")
+fetch("./assets/dailyEvents.json")
     .then(response => response.json())
     .then(data => {
         dailyEventsData = data;
@@ -475,7 +475,7 @@ fetch("/assets/dailyEvents.json")
 
 let personalityReactions = {};
 
-fetch("/assets/personalityReactions.json")
+fetch("./assets/personalityReactions.json")
     .then(response => response.json())
     .then(data => {
         personalityReactions = data;

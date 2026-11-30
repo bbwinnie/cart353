@@ -198,3 +198,85 @@ canvas {
     font-size: 14px;
     line-height: 1.5;
 }
+
+/* Opening screen */
+#openingScreen {
+    position: fixed;
+    inset: 0;
+    background-color: #080e20;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+
+/* Animated star background */
+#starCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    pointer-events: none;
+}
+
+/* Opening content */
+#openingContent {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: #fff4db;
+}
+
+#gameLogo {
+    font-family: "Pixelify Sans",
+        sans-serif;
+    font-size: 80px;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 4px;
+
+    color: #ffe5af;
+    text-shadow: 4px 4px #825c48;
+
+    margin: 15px 0;
+}
+
+.logoStar {
+    font-size: 65px;
+    color: #ffda83;
+    text-shadow: 0 0 25px #ffda8380;
+}
+
+#openingContent p {
+    font-family: "Pixelify Sans",
+        sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    margin-bottom: 35px;
+}
+
+/* Enter button */
+#enterButton {
+    background-color: #ffedbd;
+    color: #704b34;
+    border: 3px solid #c49b5f;
+    border-radius: 10px;
+
+    font-family: "Pixelify Sans",
+        sans-serif;
+    padding: 12px 45px;
+    font-size: 20px;
+    font-weight: bold;
+
+    cursor: pointer;
+    box-shadow: 0 5px #805f40;
+}
+
+#enterButton:hover {
+    background-color: #fff7dc;
+    transform: translateY(-3px);
+}

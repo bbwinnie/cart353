@@ -5,10 +5,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Twinkle Twinkle</title>
-    <link rel="stylesheet" href="/css/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/style.css">
 </head>
 
 <body>
+    <div id="openingScreen">
+
+        <canvas id="starCanvas"></canvas>
+
+        <div id="openingContent">
+            <div class="logoStar">✦</div>
+            <h1 id="gameLogo"> Twinkle<br>Twinkle</h1>
+            <p> A little world of feelings</p>
+            <button id="enterButton">Enter</button>
+        </div>
+
+    </div>
+
 
     <h1>Twinkle Twinkle</h1>
 
@@ -94,8 +112,9 @@
 
     </div>
 
-    <script src="/js/wfc.js"></script>
-    <script src="/js/script.js"></script>
+    <script src="./js/wfc.js"></script>
+    <script src="./js/script.js"></script>
+    <script src="./js/starBackground.js"></script>
 
 </body>
 
