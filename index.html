@@ -14,9 +14,9 @@
 </head>
 
 <body>
-    <div id="openingScreen">
+    <canvas id="starCanvas"></canvas>
 
-        <canvas id="starCanvas"></canvas>
+    <div id="openingScreen">
 
         <div id="openingContent">
             <div class="logoStar">✦</div>
@@ -27,91 +27,104 @@
 
     </div>
 
+    <div id="gameScreen">
 
-    <h1>Twinkle Twinkle</h1>
+        <h1>Twinkle Twinkle</h1>
 
-    <div id="gameContainer">
-        <div id="characterBar"></div>
+        <div id="gameContainer">
+            <div id="characterBar"></div>
 
-        <template id=characterStatusTemplate>
+            <template id=characterStatusTemplate>
 
-            <span class="characterStatus">
+                <span class="characterStatus">
 
-                <span>
-                    Anxiety:<span class="anxietyValue"></span>
+                    <span>
+                        Anxiety:<span class="anxietyValue"></span>
+                    </span>
+                    <span class="statusBar">
+                        <span class="anxietyBar"></span>
+                    </span>
+
+                    <span>
+                        Energy:<span class="energyValue"></span>
+                    </span>
+                    <span class="statusBar">
+                        <span class="energyBar"></span>
+                    </span>
+
+                    <span>
+                        Health:<span class="healthValue"></span>
+                    </span>
+                    <span class="statusBar">
+                        <span class="healthBar"></span>
+                    </span>
+
                 </span>
-                <span class="statusBar">
-                    <span class="anxietyBar"></span>
-                </span>
 
-                <span>
-                    Energy:<span class="energyValue"></span>
-                </span>
-                <span class="statusBar">
-                    <span class="energyBar"></span>
-                </span>
+            </template>
 
-                <span>
-                    Energy:<span class="healthValue"></span>
-                </span>
-                <span class="statusBar">
-                    <span class="healthBar"></span>
-                </span>
+            <canvas id="gameCanvas"></canvas>
 
-            </span>
+            <div id="themeIntro">
 
-        </template>
+                <h2>How to Play</h2>
 
-        <button id="tipsButton">Recovery Tips</button>
+                <p>Welcome to the little world of Twinkles.</p>
 
-        <div id="tipsBox">
+                <p>Take care of five Twinkles as they experience
+                    different challenges in their daily lives.</p>
 
-            <h2>Time to Recharge</h2>
+                <p>Click on a Twinkle when a stressful event occurs
+                    and help them choose how to cope.</p>
 
-            <h3>Breathe Slowly</h3>
-            <p>Take a moment to slow down your breathing.</p>
+                <p>Keep an eye on their anxiety, energy and health.</p>
 
-            <h3>Accept Your Feelings</h3>
-            <p>It is okay to feel anxious sometimes.</p>
+                <p>The goal is not to eliminate anxiety,
+                    but to learn how to live with it.</p>
 
-            <h3>Take a Break</h3>
-            <p>Give yourself time to rest and recharge.</p>
+                <button id="startThemeBtn">Start Game</button>
 
-            <h3>Reach Out</h3>
-            <p>Talk to someone you trust when you need support.</p>
+            </div>
 
-            <p>The goal is not to eliminate anxiety, but to learn how to live with it.</p>
 
-            <button id="closeTipsButton">Close</button>
+            <button id="tipsButton">Recovery Tips</button>
+
+            <div id="tipsBox">
+
+                <h2>Time to Recharge</h2>
+
+                <h3>Breathe Slowly</h3>
+                <p>Take a moment to slow down your breathing.</p>
+
+                <h3>Accept Your Feelings</h3>
+                <p>It is okay to feel anxious sometimes.</p>
+
+                <h3>Take a Break</h3>
+                <p>Give yourself time to rest and recharge.</p>
+
+                <h3>Reach Out</h3>
+                <p>Talk to someone you trust when you need support.</p>
+
+                <p>The goal is not to eliminate anxiety, but to learn how to live with it.</p>
+
+                <button id="closeTipsButton">Close</button>
+
+            </div>
+
+            <div id="choiceBox">
+                <h2 id="eventTitle"></h2>
+                <p id="eventText"></p>
+                <h2 id="characterName"> </h2>
+                <div id="choiceContainer"></div>
+            </div>
+
+            <div id="warningBox">
+                <h3 id="warningTitle"></h3>
+                <p id="warningText"></p>
+            </div>
 
         </div>
-
-        <canvas id="gameCanvas"></canvas>
-
-        <div id="themeIntro">
-            <h2 id="themeTitle"></h2>
-            <p id="themeText"></p>
-            <button id="startThemeBtn">Continue</button>
-        </div>
-
-        <div id="themeDisplay">
-            theme:<span id="currentTheme"></span>
-        </div>
-
-        <div id="choiceBox">
-            <h2 id="eventTitle"></h2>
-            <p id="eventText"></p>
-            <h2 id="characterName"> </h2>
-            <div id="choiceContainer"></div>
-        </div>
-
-        <div id="warningBox">
-            <h3 id="warningTitle"></h3>
-            <p id="warningText"></p>
-        </div>
-
     </div>
-
     <script src="./js/wfc.js"></script>
     <script src="./js/script.js"></script>
     <script src="./js/starBackground.js"></script>

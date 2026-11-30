@@ -6,21 +6,8 @@ const ctx = canvas.getContext("2d");
 canvas.width = cols * tileSize;
 canvas.height = rows * tileSize;
 
-//store the current theme information
-let currentThemeData = {
-    title: "Important Exam",
-    text: "Tomorrow is the final exam",
-}
-
 //get the theme introduction elements
 const themeIntro = document.getElementById("themeIntro");
-const themeTitle = document.getElementById("themeTitle");
-const themeText = document.getElementById("themeText");
-
-//get the theme display elements
-const themeDisplay = document.getElementById("themeDisplay");
-const currentTheme = document.getElementById("currentTheme");
-
 const startThemeBtn = document.getElementById("startThemeBtn");
 
 //get the choice box elements
@@ -44,16 +31,13 @@ const tipsButton = document.getElementById("tipsButton");
 const tipsBox = document.getElementById("tipsBox");
 const closeTipsButton = document.getElementById("closeTipsButton");
 
-//display the theme information
-themeTitle.textContent = currentThemeData.title;
-themeText.textContent = currentThemeData.text;
-currentTheme.textContent = currentThemeData.title;
+//get the opening screen element
+const enterButton = document.getElementById("enterButton");
+const openingScreen = document.getElementById("openingScreen");
+const gameScreen = document.getElementById("gameScreen");
 
-//hide the introduction and show the theme at play stage
-startThemeBtn.addEventListener("click", function () {
-    themeIntro.style.display = "none";
-    themeDisplay.style.display = "block";
-})
+//reavord wheather the game has started
+let gameStarted = false;
 
 //open the recovery tips
 tipsButton.addEventListener("click", function () {
@@ -1091,8 +1075,12 @@ function animate() {
 
     //loop through each Twinkle
     for (let twinkle of twinkles) {
-        //check delayed avoidance effects
-        updateAvoidanceEffects(twinkle);
+
+        if (gameStarted === true) {
+            //check delayed avoidance effects
+            updateAvoidanceEffects(twinkle);
+
+        }
 
         // Change speed based on anxiety
         if (twinkle.anxiety < 20) {
@@ -1173,11 +1161,22 @@ function animate() {
             ctx.restore();
         }
 
-        //update the movement and room behavior
-        updateRoomBehavior(twinkle);
+        if (gameStarted === true) {
+            //update the movement and room behavior
+            updateRoomBehavior(twinkle);
+
+        }
 
         //update the character status card
         updateCharacterStatus(twinkle);
+    }
+
+    //skip collision checks before the game starts
+    if (gameStarted === false) {
+
+        requestAnimationFrame(animate);
+        return;
+
     }
 
     //compare every pair of Twinkles
@@ -1417,17 +1416,38 @@ function applyCopingChoice(twinkle, choice) {
     selectedTwinkle = null;
 }
 
-//initialize the character after the map is generated
-if (mapSuccess === true) {
 
-    initializeTwinkles();
+//start the game
+enterButton.addEventListener("click", function () {
+
+
+    //initialize the character after the map is generated
+    if (mapSuccess === true) {
+
+        //hide the opeing screen
+        openingScreen.style.display = "none";
+        gameScreen.style.display = "block";
+
+        //hide the temporary theme introduction
+        themeIntro.style.display = "block";
+
+        //initialize the character
+        initializeTwinkles();
+
+        animate();
+    }
+});
+
+//start the game
+startThemeBtn.addEventListener("click", function () {
+
+    //hide the game instructions
+    themeIntro.style.display = "none";
 
     //assign a temporary path to each twinkle
     for (let twinkle of twinkles) {
-
         chooseNextActivity(twinkle);
-
     }
 
-    animate();
-}
+    gameStarted = true;
+})

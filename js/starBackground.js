@@ -23,10 +23,10 @@ for (let i = 0; i < 150; i++) {
 //animate the star background
 function animateStars() {
 
-    //stop the animation after entering the game
-    if (document.getElementById("openingScreen").style.display === "none") {
-        return;
-    }
+    // //stop the animation after entering the game
+    // if (document.getElementById("openingScreen").style.display === "none") {
+    //     return;
+    // }
 
     //draw the night sky
     starCtx.fillStyle = "#080e20";

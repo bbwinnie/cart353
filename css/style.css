@@ -1,9 +1,10 @@
 body {
     margin: 0;
-    background-color: #173f8f;
+    background-color: "#080e20";
     color: white;
     text-align: center;
-    font-family: Arial, sans-serif;
+    font-family: "Pixelify Sans", sans-serif;
+    isolation: isolate;
 }
 
 canvas {
@@ -25,31 +26,55 @@ canvas {
     height: 1000px;
 }
 
+/* Game introduction */
 #themeIntro {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
 
-    background: white;
-    color: black;
+    width: 450px;
+    max-width: 85vw;
+    box-sizing: border-box;
     padding: 30px;
 
-    z-index: 10;
+    background-color: #fff4dd;
+    color: #705641;
+
+    border: 4px solid #c4a47c;
+    border-radius: 15px;
+
+    font-family: "Pixelify Sans", sans-serif;
+
+    z-index: 100;
 }
 
-#themeDisplay {
-    position: absolute;
-    top: 20px;
-    right: 20px;
+#themeIntro h2 {
+    font-size: 32px;
+    margin-top: 0;
+}
 
-    background: white;
-    color: black;
-    padding: 10px 20px;
+#themeIntro p {
+    font-size: 18px;
+    line-height: 1.5;
+}
 
-    display: none;
+#startThemeBtn {
+    font-family: inherit;
+    font-size: 22px;
 
-    z-index: 10;
+    background-color: #c5dfb5;
+    color: #455f38;
+
+    border: 3px solid #819d69;
+    border-radius: 8px;
+
+    padding: 12px 35px;
+    cursor: pointer;
+}
+
+#startThemeBtn:hover {
+    background-color: #d9edcc;
 }
 
 #choiceBox {
@@ -86,6 +111,7 @@ canvas {
     cursor: pointer;
     justify-content: center;
     gap: 5px;
+    font-family: "Pixelify Sans", sans-serif;
 }
 
 #characterBar button:hover {
@@ -203,7 +229,7 @@ canvas {
 #openingScreen {
     position: fixed;
     inset: 0;
-    background-color: #080e20;
+    background-color: transparent;
     z-index: 1000;
 
     display: flex;
@@ -211,16 +237,15 @@ canvas {
     align-items: center;
 }
 
-
-
 /* Animated star background */
 #starCanvas {
-    position: absolute;
+    position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
     border: none;
     pointer-events: none;
+    z-index: -1;
 }
 
 /* Opening content */
@@ -279,4 +304,9 @@ canvas {
 #enterButton:hover {
     background-color: #fff7dc;
     transform: translateY(-3px);
+}
+
+/* hide the game before entering*/
+#gameScreen {
+    display: none;
 }
