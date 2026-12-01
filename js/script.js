@@ -1068,6 +1068,7 @@ function animate() {
 
     //clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     drawMap(ctx);
 
     // draw the rooms on top of the map

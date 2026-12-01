@@ -73,7 +73,19 @@ let tiles = [
     }
 ];
 
-//stroe all the cells in the map
+//store all tile images
+let tileImages = [];
+
+//load the image for each tile
+for (let tile of tiles) {
+    let image = new Image();
+
+    image.src = "./assets/images/tiles/" + tile.name + ".png"
+
+    tileImages.push(image);
+}
+
+//store all the cells in the map
 let grid = [];
 
 //store all rooms in the map
@@ -892,63 +904,27 @@ function drawMap(ctx) {
         return;
     }
 
-    //draw the map background
-    ctx.fillStyle = "#41454e";
-    ctx.fillRect(0, 0, cols * tileSize, rows * tileSize);
+    ctx.imageSmoothingEnabled = false;
 
-    //set the width of the corridros
-    let roadWidth = tileSize * 0.6;
-
-    //calculate the space on each side of the road
-    let offset = (tileSize - roadWidth) / 2
-
-    //go through all cells in the grds
+    //go through all ells
     for (let i = 0; i < grid.length; i++) {
-
-        //get the position of the current cell
+        //get the cell position
         let x = (i % cols) * tileSize;
         let y = Math.floor(i / cols) * tileSize;
 
-        //get the selected tile
+        //get the selected tile index
         let tileIndex = grid[i].options[0];
-        let tile = tiles[tileIndex];
 
-        //skip wall tiles
-        if (tileIndex === 0) {
-            continue;
+        //get the matching tile image
+        let tileImage = tileImages[tileIndex];
+
+        if (tileImage.complete && tileImage.naturalWidth > 0) {
+            ctx.drawImage(tileImage, x, y, tileSize, tileSize);
+        } else {
+            //temporary background
+            ctx.fillStyle = "#41454e";
+            ctx.fillRect(x, y, tileSize, tileSize);
         }
-
-        //set the road color
-        ctx.fillStyle = "#e5dfd0";
-
-        //draw the center of the road
-        ctx.fillRect(
-            x + offset,
-            y + offset,
-            roadWidth,
-            roadWidth
-        );
-
-        // draw the top connection
-        if (tile.edges[0] === 1) {
-            ctx.fillRect(x + offset, y, roadWidth, offset);
-        }
-
-        // draw the right connection
-        if (tile.edges[1] === 1) {
-            ctx.fillRect(x + offset + roadWidth, y + offset, offset, roadWidth);
-        }
-
-        // draw the bottom connection
-        if (tile.edges[2] === 1) {
-            ctx.fillRect(x + offset, y + offset + roadWidth, roadWidth, offset);
-        }
-
-        // draw the left connection
-        if (tile.edges[3] === 1) {
-            ctx.fillRect(x, y + offset, offset, roadWidth);
-        }
-
     }
 }
 
