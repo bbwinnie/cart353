@@ -649,7 +649,7 @@ for (let twinkle of twinkles) {
 let eventsData = {};
 
 //load the events and coping choices from JSON
-fetch("./assets/twinkleEventsChoice.json")
+fetch("./assets/json/twinkleEventsChoice.json")
     .then(response => response.json())
     .then(data => {
         eventsData = data;
@@ -658,7 +658,7 @@ fetch("./assets/twinkleEventsChoice.json")
 
 let dailyEventsData = {};
 
-fetch("./assets/dailyEvents.json")
+fetch("./assets/json/dailyEvents.json")
     .then(response => response.json())
     .then(data => {
         dailyEventsData = data;
@@ -667,7 +667,7 @@ fetch("./assets/dailyEvents.json")
 
 let personalityReactions = {};
 
-fetch("./assets/personalityReactions.json")
+fetch("./asset/json/personalityReactions.json")
     .then(response => response.json())
     .then(data => {
         personalityReactions = data;
