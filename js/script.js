@@ -40,6 +40,9 @@ const gameScreen = document.getElementById("gameScreen");
 const epilogueScreen = document.getElementById("epilogueScreen");
 const epilogueContent = document.getElementById("epilogueContent");
 
+//get the restart button
+const playAgainButton = document.getElementById("playAgainButton");
+
 //game start
 let gameStarted = false;
 
@@ -124,6 +127,11 @@ let twinkles = [
         copingHistory: [],
         maladaptiveHistory: [],
 
+        //bad habit feedback properties
+        badHabitMessage: "",
+        badHabitChanges: "",
+        badHabitMessageUntil: 0,
+
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
@@ -189,6 +197,11 @@ let twinkles = [
         copingHistory: [],
         maladaptiveHistory: [],
 
+        //bad habit feedback properties
+        badHabitMessage: "",
+        badHabitChanges: "",
+        badHabitMessageUntil: 0,
+
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
@@ -251,6 +264,11 @@ let twinkles = [
         copingChoices: [],
         copingHistory: [],
         maladaptiveHistory: [],
+
+        //bad habit feedback properties
+        badHabitMessage: "",
+        badHabitChanges: "",
+        badHabitMessageUntil: 0,
 
         //avoidance properties 
         avoidanceReboundAt: 0,
@@ -316,6 +334,11 @@ let twinkles = [
         copingHistory: [],
         maladaptiveHistory: [],
 
+        //bad habit feedback properties
+        badHabitMessage: "",
+        badHabitChanges: "",
+        badHabitMessageUntil: 0,
+
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
@@ -379,6 +402,11 @@ let twinkles = [
         copingChoices: [],
         copingHistory: [],
         maladaptiveHistory: [],
+
+        //bad habit feedback properties
+        badHabitMessage: "",
+        badHabitChanges: "",
+        badHabitMessageUntil: 0,
 
         //avoidance properties 
         avoidanceReboundAt: 0,
@@ -476,16 +504,19 @@ const copingEffects = {
 const badHabits = [
     {
         title: "smoking",
+        message: "I smoked to cope.",
         energy: -5,
         health: -10
     },
     {
         title: "Excessive Drinking",
+        message: "I drank too much",
         energy: -10,
         health: -15
     },
     {
         title: "Emotional Overeating",
+        message: "I ate to cope with stress",
         energy: -5,
         health: -5
     }
@@ -1253,10 +1284,23 @@ function checkBadHabits(twinkle) {
 
     let habit = badHabits[randomIndex];
 
+    //record the previous values
+    let previousHealth = twinkle.health;
+    let previousEnergy = twinkle.energy;
+
     //apply negative effects
     twinkle.energy = Math.max(0, twinkle.energy + habit.energy);
-
     twinkle.health = Math.max(0, twinkle.health + habit.health);
+
+    //calculate the actual changes
+    let healthChange = twinkle.health - previousHealth;
+    let energyChange = twinkle.energy - previousEnergy;
+
+    twinkle.badHabitMessage = habit.message;
+    twinkle.badHabitChanges = "Energy " + energyChange + " | Health " + healthChange;
+
+    //display the message for five seconds
+    twinkle.badHabitMessageUntil = Date.now() + 5000;
 
     //record the bad habit
     twinkle.maladaptiveHistory.push({
@@ -1740,14 +1784,14 @@ function drawSpeechBubble(twinkle, message, changes) {
 
         //display the message
         ctx.fillStyle = "#594637";
-        ctx.font = "22px 'Geist Pixel' ";
+        ctx.font = "20px 'Geist Pixel' ";
         ctx.textAlign = "center";
 
 
         ctx.fillText(message, x + width / 2, y + 55, width - 40);
 
         //display anxiety and energy changes
-        ctx.font = "20px 'Geist Pixel' ";
+        ctx.font = "18px 'Geist Pixel' ";
         ctx.fillText(changes, x + width / 2, y + 90, width - 40);
 
         ctx.restore();
@@ -1899,8 +1943,11 @@ function animate() {
         //calculate the remaining daily event time
         let dailyTime = twinkle.dailyMessageUntil - Date.now();
 
+        if (Date.now() < twinkle.badHabitMessageUntil) {
+            drawSpeechBubble(twinkle, twinkle.badHabitMessage, twinkle.badHabitChanges);
+        }
         //display the avoidance rebound speech bubble
-        if (Date.now() < twinkle.avoidancemessageUntil) {
+        else if (Date.now() < twinkle.avoidancemessageUntil) {
 
             drawSpeechBubble(twinkle, twinkle.avoidanceMessage, twinkle.avoidanceChanges);
         }
@@ -2155,7 +2202,7 @@ function applyCopingChoice(twinkle, choice) {
 
         //schedule.anxiety rebound after 30 seconds
         if (twinkle.avoidanceReboundAt === 0) {
-            twinkle.avoidanceReboundAt = currentTime + 3000;
+            twinkle.avoidanceReboundAt = currentTime + 30000;
         }
 
         //increase vulnerability to the next major stress event
@@ -2351,3 +2398,6 @@ startThemeBtn.addEventListener("click", function () {
     gameStarted = true;
 })
 
+playAgainButton.addEventListener("click", function () {
+    window.location.reload();
+})
