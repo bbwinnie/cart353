@@ -36,8 +36,23 @@ const enterButton = document.getElementById("enterButton");
 const openingScreen = document.getElementById("openingScreen");
 const gameScreen = document.getElementById("gameScreen");
 
-//reavord wheather the game has started
+//game start
 let gameStarted = false;
+
+//character interaction
+let activeCollisions = new Set();
+let selectedTwinkle = null;
+
+//dragging properties
+let draggedTwinkle = null;
+
+let dragStartX = 0;
+let dragStartY = 0;
+
+let mouseStartX = 0;
+let mouseStartY = 0;
+
+let isDragging = false;
 
 //open the recovery tips
 tipsButton.addEventListener("click", function () {
@@ -95,6 +110,7 @@ let twinkles = [
         majorEventResolved: false,
         copingChoices: [],
         copingHistory: [],
+        maladaptiveHistory: [],
 
         //avoidance properties 
         avoidanceReboundAt: 0,
@@ -146,6 +162,7 @@ let twinkles = [
         majorEventResolved: false,
         copingChoices: [],
         copingHistory: [],
+        maladaptiveHistory: [],
 
         //avoidance properties 
         avoidanceReboundAt: 0,
@@ -195,6 +212,7 @@ let twinkles = [
         majorEventResolved: false,
         copingChoices: [],
         copingHistory: [],
+        maladaptiveHistory: [],
 
         //avoidance properties 
         avoidanceReboundAt: 0,
@@ -245,6 +263,7 @@ let twinkles = [
         majorEventResolved: false,
         copingChoices: [],
         copingHistory: [],
+        maladaptiveHistory: [],
 
         //avoidance properties 
         avoidanceReboundAt: 0,
@@ -295,6 +314,7 @@ let twinkles = [
         majorEventResolved: false,
         copingChoices: [],
         copingHistory: [],
+        maladaptiveHistory: [],
 
         //avoidance properties 
         avoidanceReboundAt: 0,
@@ -378,6 +398,24 @@ const copingEffects = {
     },
 }
 
+const badHabits = [
+    {
+        title: "smoking",
+        energy: -5,
+        health: -10
+    },
+    {
+        title: "Excessive Drinking",
+        energy: -10,
+        health: -15
+    },
+    {
+        title: "Emotional Overeating",
+        energy: -5,
+        health: -5
+    }
+];
+
 let characterImages = [
     "./assets/images/characters/twinkleBlue.png",
     "./assets/images/characters/twinkleGreen.png",
@@ -430,12 +468,6 @@ for (let twinkle of twinkles) {
 
     characterBar.appendChild(button);
 }
-
-//keep track of active collisions to avoid counting the same collision every frame
-let activeCollisions = new Set();
-
-//store the Twinkle selected by the player
-let selectedTwinkle = null;
 
 //store the event data loaded from the JSON file
 let eventsData = {};
@@ -724,8 +756,21 @@ function moveTwinkle(twinkle) {
 
     let distance = Math.sqrt(dx * dx + dy * dy);
 
-    //calculate movement speed based on anxiety
-    let speed = twinkle.baseSpeed * twinkle.speedMultiplier;
+    //calculate movement speed based on anxiety and energy
+
+    let energyMultiplier = 1;
+
+    //reduce movement speed when energy is low
+    if (twinkle.energy < 40) {
+        energyMultiplier = twinkle.energy / 40;
+    }
+
+    let speed = twinkle.baseSpeed * twinkle.speedMultiplier * energyMultiplier;
+
+    //stop moving when energy reaches zero
+    if (twinkle.energy <= 0) {
+        return;
+    }
 
     //check if the twinkle can reach the target in this frame
     if (distance <= speed) {
@@ -786,7 +831,17 @@ function updateRoomEnergy(twinkle) {
 
         //reduce anxiety to a minimum of 30
         twinkle.anxiety = Math.max(30, twinkle.anxiety - recoveryRate * elapsedSeconds);
-    }
+    };
+
+    if (roomType === "rest") {
+        let healthRecoveryRate = 1;
+
+        if (twinkle.assistedRecovery === true) {
+            healthRecoveryRate = 2;
+        }
+
+        twinkle.health = Math.min(100, twinkle.health + healthRecoveryRate * elapsedSeconds);
+    };
 
     //keep all values between 0 and 100
     twinkle.energy = Math.max(0, Math.min(100, twinkle.energy));
@@ -965,8 +1020,63 @@ function triggerMajorEvent(twinkle) {
     twinkle.energy = Math.max(0, Math.min(100, twinkle.energy + event.energyChange));
 }
 
+function checkBadHabits(twinkle) {
+
+    //check if the major event is unresolved
+    if (twinkle.majorEvent === null || twinkle.majorEventResolved === true) {
+        return;
+    }
+
+    //check anxiety level
+    if (twinkle.anxiety <= 50 || twinkle.anxiety >= 80) {
+        return;
+    }
+
+    //set probaility based on anxiety
+    let probability = 0.2;
+
+    if (twinkle.anxiety >= 70) {
+        probability = 0.4;
+    }
+
+    //randomly check if a bad habit occurs
+    if (Math.random() >= probability) {
+        return;
+    }
+
+    //random select a bad habit
+    let randomIndex = Math.floor(Math.random() * badHabits.length);
+
+    let habit = badHabits[randomIndex];
+
+    //apply negative effects
+    twinkle.energy = Math.max(0, twinkle.energy + habit.energy);
+
+    twinkle.health = Math.max(0, twinkle.health + habit.health);
+
+    //record the bad habit
+    twinkle.maladaptiveHistory.push({
+        eventTitle: twinkle.majorEvent.title,
+        behavior: habit.title,
+        time: Date.now()
+    });
+
+    console.log(twinkle.name, habit.title);
+}
+
 //update the room behavior of each twinkle
 function updateRoomBehavior(twinkle) {
+
+    //check if the twinkle is resting
+    let isResting =
+        twinkle.state === "staying" &&
+        twinkle.currentRoom !== null &&
+        twinkle.currentRoom.type === "rest";
+
+    //stop acticites when energy is depleted
+    if (twinkle.energy <= 0 && isResting === false) {
+        return;
+    }
 
     //check if the twinkle is walking
     if (twinkle.state === "walking") {
@@ -999,6 +1109,9 @@ function updateRoomBehavior(twinkle) {
 
         //check if the staying time is completed
         if (elapsedTime >= twinkle.stayDuration) {
+
+            //check bad habits befor leaving the room
+            checkBadHabits(twinkle);
 
             //close the choice box if the event was not resolved
             if (selectedTwinkle === twinkle) {
@@ -1071,7 +1184,7 @@ function positionTipsBook() {
             let x = room.col + room.width - 0.4;
             let y = room.row + room.height - 0.4;
             tipsButton.style.left = (x / cols * 100) + "%";
-            tipsButton.style.top = (x / rows * 100) + "%";
+            tipsButton.style.top = (y / rows * 100) + "%";
         }
     }
 }
