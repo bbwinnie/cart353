@@ -498,30 +498,132 @@ fetch("./assets/personalityReactions.json")
         console.log(personalityReactions);
     });
 
+//get the mouse position inside the canvas
+function getMousePosition(event) {
+    let rect = canvas.getBoundingClientRect();
 
-//when the player clicks the character
-canvas.addEventListener("click", function (event) {
+    let x = (event.clientX - rect.left) * canvas.width / rect.width;
 
-    //get the mouse position
-    let mouseX = event.offsetX;
-    let mouseY = event.offsetY;
+    let y = (event.clientY - rect.top) * canvas.height / rect.height;
+
+    return { x: x, y: y };
+}
+
+//select a twinkle
+canvas.addEventListener("pointerdown", function (event) {
+
+    if (gameStarted === false || event.button !== 0) {
+        return;
+    }
+
+    if (draggedTwinkle !== null) {
+        return;
+    }
+
+    let mouse = getMousePosition(event);
 
     //check each twinkle to see if it was clicked
     for (let twinkle of twinkles) {
-        let dx = twinkle.x - mouseX
-        let dy = twinkle.y - mouseY
+        let dx = twinkle.x - mouse.x;
+        let dy = twinkle.y - mouse.y;
 
-        let distance = Math.sqrt(dx * dx + dy * dy)
+        let distance = Math.sqrt(dx * dx + dy * dy);
 
         //select the Twinkle if the mouse is close enough
         if (distance < 50) {
 
-            openChoiceBox(twinkle);
+            //store the selected twinkle
+            draggedTwinkle = twinkle;
+
+            //save the original character position
+            dragStartX = twinkle.x;
+            dragStartY = twinkle.y;
+
+            mouseStartX = mouse.x;
+            mouseStartY = mouse.y;
+
+            isDragging = false;
+            canvas.setPointerCapture(event.pointerId);
             break;
         }
     }
 
-})
+});
+
+//move the select a twinkle
+canvas.addEventListener("pointermove", function (event) {
+    //stop if no twinkle is selected
+    if (draggedTwinkle === null) {
+        return;
+    }
+
+    //get the current mouse position
+    let mouse = getMousePosition(event);
+
+    //calculate how far the mouse has moved
+    let dx = mouse.x - mouseStartX;
+    let dy = mouse.y - mouseStartY;
+
+    let distance = Math.sqrt(dx * dx + dy * dy);
+
+    //distinguish a normal click from dragging
+    if (distance > 15) {
+        isDragging = true;
+    }
+
+    //update the twinkle's position while dragging
+    if (isDragging === true) {
+
+        draggedTwinkle.x = mouse.x;
+        draggedTwinkle.y = mouse.y;
+    }
+});
+
+//release the select a twinkle
+canvas.addEventListener("pointerup", function (event) {
+
+    //stop if no twinkle is selected
+    if (draggedTwinkle === null) {
+        return;
+    }
+
+    //get the selected twinkle
+    let twinkle = draggedTwinkle;
+
+    //check if the player was dragging
+    if (isDragging === true) {
+
+        //get the final mouse position
+        let mouse = getMousePosition(event);
+
+        //check if the twinkle was dropped in the rest room
+        moveToRestRoom(twinkle, mouse.x, mouse.y);
+
+    } else {
+        //a normal click opens the choice box
+        openChoiceBox(twinkle);
+    }
+
+    draggedTwinkle = null;
+    isDragging = false;
+});
+
+//cancel dragging if the pointer interaction is interrupted
+canvas.addEventListener("pointercancel", function () {
+
+    //check if a twinkle is selected
+    if (draggedTwinkle !== null) {
+
+        //return the twinkle to its original position
+        draggedTwinkle.x = dragStartX;
+        draggedTwinkle.y = dragStartY;
+
+    }
+
+    //reset the dragging properties
+    draggedTwinkle = null;
+    isDragging = false;
+});
 
 //set the avoidance warning box
 function showAvoidanceWarning(twinkle, anxietyChange) {
@@ -1067,6 +1169,10 @@ function checkBadHabits(twinkle) {
 //update the room behavior of each twinkle
 function updateRoomBehavior(twinkle) {
 
+    //pause autonomous behavior while selected
+    if (twinkle === draggedTwinkle) {
+        return;
+    }
     //check if the twinkle is resting
     let isResting =
         twinkle.state === "staying" &&
@@ -1313,6 +1419,10 @@ function animate() {
             let twinkleX = twinkles[i]
             let twinkleY = twinkles[j]
 
+            if (twinkleX === draggedTwinkle || twinkleY === draggedTwinkle) {
+                continue;
+            }
+
             //Calculate the horizontal and vertical distance
             let dx = twinkleX.x - twinkleY.x
             let dy = twinkleX.y - twinkleY.y
@@ -1541,6 +1651,114 @@ function applyCopingChoice(twinkle, choice) {
     // clear the selected character
     selectedTwinkle = null;
 }
+
+//move a twinkle into the rest room
+function moveToRestRoom(twinkle, mouseX, mouseY) {
+
+    if (twinkle.energy >= 20 && twinkle.anxiety < 80) {
+        //return the twinkle to its original postion
+        twinkle.x = dragStartX;
+        twinkle.y = dragStartY;
+        return;
+    }
+    //convert mouse position into grid coordinate
+    let col = Math.floor(mouseX / tileSize);
+    let row = Math.floor(mouseY / tileSize);
+
+    let cellIndex = row * cols + col;
+
+    let restRoom = mapRooms.find(room => room.type === "rest");
+
+    //check if the drop position is valid
+    if (col < 0 || col >= cols ||
+        row < 0 || row >= rows ||
+        !restRoom || !restRoom.cells.includes(cellIndex)) {
+        twinkle.x = dragStartX;
+        twinkle.y = dragStartY;
+        return;
+    }
+
+    //do not restart an existing rest activty
+    if (twinkle.state === "staying" && twinkle.currentRoom === restRoom) {
+        twinkle.x = dragStartX;
+        twinkle.y = dragStartY;
+        return;
+    }
+
+    startAssistedRecovery(twinkle, restRoom, cellIndex);
+
+}
+
+//stay player-assisted recovery
+function startAssistedRecovery(twinkle, room, cellIndex) {
+    //find occupied cells and reserved destinations
+    let occupiedCells = [];
+
+    for (let other of twinkles) {
+        if (other !== twinkle) {
+            occupiedCells.push(other.currentCell);
+
+            if (other.targetRoom === room) {
+                occupiedCells.push(
+                    other.path[other.path.length - 1]
+                );
+            }
+        }
+    }
+
+    //find another cell if the selected cell is occupied
+    if (occupiedCells.includes(cellIndex)) {
+        cellIndex = room.cells.find(
+            cell => !occupiedCells.includes(cell)
+        );
+    }
+
+    //return to the original position if no cell is available
+    if (cellIndex === undefined) {
+        twinkle.x = dragStartX;
+        twinkle.y = dragStartY;
+
+        return;
+    }
+
+    //move to the center of the selected cell
+    let position = getCellCenter(cellIndex);
+
+    twinkle.x = position.x;
+    twinkle.y = position.y;
+
+    twinkle.currentCell = cellIndex;
+
+    //rest the previous path
+    twinkle.path = [cellIndex];
+    twinkle.pathIndex = 1;
+
+    //update room properties
+    twinkle.currentRoom = room;
+    twinkle.targetRoom = room;
+    twinkle.state = "staying";
+
+    //start assisted recovery
+    twinkle.assistedRecovery = true;
+
+    twinkle.arrivalTime = Date.now();
+    twinkle.lastEnergyUpdate = twinkle.arrivalTime;
+
+    //clear the previous major event;
+    twinkle.majorEvent = null;
+    twinkle.majorEventResolved = false;
+    twinkle.copingChoices = [];
+
+    //clear the previous daily event
+    twinkle.dailyMessage = "";
+    twinkle.dailyMessageUntil = 0;
+
+    //close the previous choice box
+    if (selectedTwinkle === twinkle) {
+        choiceBox.style.display = "none";
+        selectedTwinkle = null;
+    }
+};
 
 
 //start the game
