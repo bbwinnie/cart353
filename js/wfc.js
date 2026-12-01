@@ -79,6 +79,24 @@ let grid = [];
 //store all rooms in the map
 let mapRooms = [];
 
+
+//store room type
+let roomImages = {};
+let roomTypes = ["study", "work", "social", "rest"];
+
+//load horizatal and vertical room images
+for (let type of roomTypes) {
+    roomImages[type] = {
+        horizontal: new Image(),
+        vertical: new Image()
+    };
+
+    roomImages[type].horizontal.src =
+        "./assets/images/rooms/" + type + "_horizontal.png";
+    roomImages[type].vertical.src =
+        "./assets/images/rooms/" + type + "_vertical.png";
+}
+
 //initialize all cells in the grid
 function initializeGrid() {
     //clear the previous grid 
@@ -950,10 +968,13 @@ function drawRooms(ctx) {
         rest: "green"
     };
 
-    ctx.save();
+
 
     //go through all rooms
     for (let room of mapRooms) {
+
+        ctx.save();
+
         //calculate the room position
         let x = room.col * tileSize;
         let y = room.row * tileSize;
@@ -967,21 +988,35 @@ function drawRooms(ctx) {
         ctx.lineWidth = 6;
         ctx.strokeRect(x, y, width, height);
 
-        // draw the room floor
-        ctx.fillStyle = roomColors[room.type];
-        ctx.fillRect(x, y, width, height);
+        //select the room orientation
+        let orientation;
 
-        // draw the room name
-        ctx.fillStyle = "#41454e";
-        ctx.font = "28px Arial";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        if (room.width === 3) {
+            orientation = "horizontal";
+        } else {
+            orientation = "vertical";
+        }
 
-        ctx.fillText(
-            room.type.toUpperCase(),
-            x + width / 2,
-            y + height / 2
-        )
+        //get the maching room image
+        let roomImage = roomImages[room.type][orientation];
+
+        //draw the room image
+        if (roomImage.complete && roomImage.naturalWidth > 0) {
+            ctx.imageSmoothingEnabled = false;
+
+            ctx.drawImage(
+                roomImage,
+                x,
+                y,
+                width,
+                height
+            );
+        } else {
+            //draw a temporary color if the image is not loaded
+            ctx.fillStyle = roomColors[room.type];
+            ctx.fillRect(x, y, width, height);
+        }
+
         ctx.restore();
 
         // get the entrance cell position
