@@ -127,6 +127,9 @@ let twinkles = [
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
+        avoidanceMessage: "",
+        avoidanceChanges: "",
+        avoidancemessageUntil: 0,
 
         assistedRecovery: false,
 
@@ -189,6 +192,9 @@ let twinkles = [
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
+        avoidanceMessage: "",
+        avoidanceChanges: "",
+        avoidancemessageUntil: 0,
 
         lastPanicHealthCheck: 0,
         behaviorPausedAt: 0,
@@ -249,6 +255,9 @@ let twinkles = [
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
+        avoidanceMessage: "",
+        avoidanceChanges: "",
+        avoidancemessageUntil: 0,
 
         lastPanicHealthCheck: 0,
         behaviorPausedAt: 0,
@@ -310,6 +319,9 @@ let twinkles = [
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
+        avoidanceMessage: "",
+        avoidanceChanges: "",
+        avoidancemessageUntil: 0,
 
         lastPanicHealthCheck: 0,
         behaviorPausedAt: 0,
@@ -371,6 +383,9 @@ let twinkles = [
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
+        avoidanceMessage: "",
+        avoidanceChanges: "",
+        avoidancemessageUntil: 0,
 
         lastPanicHealthCheck: 0,
         behaviorPausedAt: 0,
@@ -708,15 +723,13 @@ canvas.addEventListener("pointercancel", function () {
 
 //set the avoidance warning box
 function showAvoidanceWarning(twinkle, anxietyChange) {
-    warningTitle.textContent = twinkle.name;
-    warningText.textContent =
-        "Anxiety: +" + anxietyChange +
-        " | Avoidance gave short-term relief, but the stress came back.";
-    warningBox.style.display = "block";
 
-    setTimeout(function () {
-        warningBox.style.display = "none";
-    }, 3000);
+    twinkle.avoidanceMessage =
+        " Temporary relief, but the stress returns.";
+    twinkle.avoidanceChanges = "Anxiety :" + anxietyChange;
+
+    //display the message for five seconds
+    twinkle.avoidancemessageUntil = Date.now() + 5000;
 }
 
 //set random starting positions for all twinkles
@@ -1727,13 +1740,14 @@ function drawSpeechBubble(twinkle, message, changes) {
 
         //display the message
         ctx.fillStyle = "#594637";
-        ctx.font = "22px 'pixelify Sans' ";
+        ctx.font = "22px 'Geist Pixel' ";
         ctx.textAlign = "center";
+
 
         ctx.fillText(message, x + width / 2, y + 55, width - 40);
 
         //display anxiety and energy changes
-        ctx.font = "20px 'pixelify Sans' ";
+        ctx.font = "20px 'Geist Pixel' ";
         ctx.fillText(changes, x + width / 2, y + 90, width - 40);
 
         ctx.restore();
@@ -1767,7 +1781,7 @@ function drawTwinkleNameTag(twinkle) {
 
     ctx.save();
 
-    ctx.font = '16px "Pixelify Sans"';
+    ctx.font = '16px "Geist Pixel"';
 
     let textWidth = ctx.measureText(name).width;
     let paddingX = 22;
@@ -1885,8 +1899,14 @@ function animate() {
         //calculate the remaining daily event time
         let dailyTime = twinkle.dailyMessageUntil - Date.now();
 
+        //display the avoidance rebound speech bubble
+        if (Date.now() < twinkle.avoidancemessageUntil) {
+
+            drawSpeechBubble(twinkle, twinkle.avoidanceMessage, twinkle.avoidanceChanges);
+        }
+
         //display the daily event icon for two seconds
-        if (dailyTime > 3000) {
+        else if (dailyTime > 3000) {
             let icon = eventIcons[twinkle.dailyEventType];
 
             if (icon) {
@@ -1959,6 +1979,15 @@ function animate() {
 
                 // record collision pair 
                 let collisionKey = i + "-" + j;
+
+                //check if eighre character is inside a room
+                let inRoomX = mapRooms.some(room => room.cells.includes(twinkleX.currentCell));
+                let inRoomY = mapRooms.some(room => room.cells.includes(twinkleY.currentCell));
+
+                if (inRoomX || inRoomY) {
+                    activeCollisions.delete(collisionKey);
+                    continue;
+                }
 
                 //if collision
                 if (distance < 60) {
@@ -2126,7 +2155,7 @@ function applyCopingChoice(twinkle, choice) {
 
         //schedule.anxiety rebound after 30 seconds
         if (twinkle.avoidanceReboundAt === 0) {
-            twinkle.avoidanceReboundAt = currentTime + 30000;
+            twinkle.avoidanceReboundAt = currentTime + 3000;
         }
 
         //increase vulnerability to the next major stress event

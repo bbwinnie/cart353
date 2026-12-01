@@ -1008,7 +1008,7 @@ function drawRooms(ctx) {
 
         //draw the room name
         ctx.fillStyle = "#fffaf0";
-        ctx.font = 'bold 16px "Pixelify Sans"';
+        ctx.font = 'bold 16px "Geist Pixel"';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(roomLabel, labelX + labelWidth / 2, labelY + labelHeight / 2);

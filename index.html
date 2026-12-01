@@ -8,7 +8,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Pixel&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="./css/style.css">
 </head>
@@ -29,11 +29,16 @@
 
     <div id="gameScreen">
 
-        <h1>Twinkle Twinkle</h1>
-
         <div id="gameContainer">
-            <div id="characterBar"></div>
+            <div id="gameHeader">
 
+                <div id="characterBar"></div>
+
+                <div id="timerContainer">
+                    <span>Time Left</span>
+                    <div id="gameTimer">05:00</div>
+                </div>
+            </div>
             <template id=characterStatusTemplate>
 
                 <span class="characterStatus">
@@ -63,7 +68,9 @@
 
             </template>
 
-            <div id="gameTimer">05:00</div>
+
+
+
 
             <div id="mapArea">
                 <canvas id="gameCanvas"></canvas>
