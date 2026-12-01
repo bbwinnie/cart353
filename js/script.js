@@ -48,9 +48,12 @@ let gameStarted = false;
 
 //game timer properties
 const gameTimer = document.getElementById("gameTimer");
-const gameDuration = 5 * 60 * 1000;
+const gameDuration = 3 * 60 * 1000;
 let gameStartTime = 0;
 let gameEnded = false;
+let gamePaused = false;
+let pauseStartTime = 0;
+let totalPausedTime = 0;
 
 //character interaction
 let activeCollisions = new Set();
@@ -69,6 +72,11 @@ let isDragging = false;
 
 //open the recovery tips
 tipsButton.addEventListener("click", function () {
+
+    if (gamePaused === true) {
+        return;
+    }
+
     tipsBox.style.display = "block";
 })
 
@@ -156,7 +164,7 @@ let twinkles = [
         color: "pink",
 
         //emotion properties
-        anxiety: 60,
+        anxiety: 40,
         energy: 65,
         health: 100,
 
@@ -224,7 +232,7 @@ let twinkles = [
         color: "blue",
 
         //emotion properties
-        anxiety: 40,
+        anxiety: 35,
         energy: 90,
         health: 100,
 
@@ -293,7 +301,7 @@ let twinkles = [
         color: "black",
 
         //emotion properties
-        anxiety: 70,
+        anxiety: 45,
         energy: 75,
         health: 100,
 
@@ -470,33 +478,33 @@ const wanderProbability = {
 
 const copingEffects = {
     social: {
-        problem_focused: { anxiety: -12, energy: -8 },
+        problem_focused: { anxiety: -12, energy: -3 },
         emotion_focused: { anxiety: -15, energy: 5 },
         social_support: { anxiety: -20, energy: 10 },
         avoidance: { anxiety: -25, energy: 5 }
     },
     sensitive: {
-        problem_focused: { anxiety: -10, energy: -10 },
+        problem_focused: { anxiety: -10, energy: -4 },
         emotion_focused: { anxiety: -20, energy: 8 },
         social_support: { anxiety: -15, energy: 5 },
         avoidance: { anxiety: -25, energy: 5 }
     },
     independent: {
-        problem_focused: { anxiety: -20, energy: -5 },
+        problem_focused: { anxiety: -20, energy: -2 },
         emotion_focused: { anxiety: -15, energy: 5 },
-        social_support: { anxiety: -10, energy: -5 },
+        social_support: { anxiety: -10, energy: -3 },
         avoidance: { anxiety: -25, energy: 5 }
     },
     perfectionist: {
-        problem_focused: { anxiety: -18, energy: -12 },
+        problem_focused: { anxiety: -18, energy: -5 },
         emotion_focused: { anxiety: -15, energy: 5 },
-        social_support: { anxiety: -12, energy: -3 },
+        social_support: { anxiety: -12, energy: -2 },
         avoidance: { anxiety: -25, energy: 5 }
     },
     needs_space: {
-        problem_focused: { anxiety: -15, energy: -8 },
+        problem_focused: { anxiety: -15, energy: -3 },
         emotion_focused: { anxiety: -20, energy: 10 },
-        social_support: { anxiety: -10, energy: -8 },
+        social_support: { anxiety: -10, energy: -4 },
         avoidance: { anxiety: -25, energy: 5 }
     },
 }
@@ -531,6 +539,48 @@ const eventIcons = {
     recovery: new Image()
 };
 
+//get the current game time
+function gameNow() {
+    if (gamePaused === true) {
+        return pauseStartTime - totalPausedTime;
+    }
+
+    return Date.now() - totalPausedTime;
+}
+
+//pause the game
+function pauseGame() {
+    if (gamePaused === true) {
+        return;
+    }
+    pauseStartTime = Date.now();
+    gamePaused = true;
+}
+
+//resume the game
+function resumeGame() {
+    if (gamePaused === false) {
+        return;
+    }
+
+    let pausedDuration = Date.now() - pauseStartTime;
+
+    totalPausedTime += pausedDuration;
+
+    //continune the staying timer in normal rooms
+    for (let twinkle of twinkles) {
+        if (twinkle.state === "staying" && twinkle.currentRoom !== null &&
+            twinkle.currentRoom.type !== "rest" && twinkle.behaviorPausedAt === 0) {
+
+            twinkle.arrivalTime -= pausedDuration;
+
+        }
+    }
+
+    gamePaused = false;
+    pauseStartTime = 0;
+}
+
 //load the event icon images
 eventIcons.major.src = "./assets/images/icons/major_event.png";
 eventIcons.hassles.src = "./assets/images/icons/daily_hassle.png";
@@ -549,7 +599,6 @@ let characterImages = [
     "./assets/images/characters/twinklePurple.png",
     "./assets/images/characters/twinkleYellow.png",
 ]
-
 
 for (let twinkle of twinkles) {
 
@@ -639,7 +688,7 @@ function getMousePosition(event) {
 //select a twinkle
 canvas.addEventListener("pointerdown", function (event) {
 
-    if (gameStarted === false || event.button !== 0) {
+    if (gameStarted === false || gamePaused === true || event.button !== 0) {
         return;
     }
 
@@ -760,7 +809,7 @@ function showAvoidanceWarning(twinkle, anxietyChange) {
     twinkle.avoidanceChanges = "Anxiety :" + anxietyChange;
 
     //display the message for five seconds
-    twinkle.avoidancemessageUntil = Date.now() + 5000;
+    twinkle.avoidancemessageUntil = gameNow() + 5000;
 }
 
 //set random starting positions for all twinkles
@@ -936,7 +985,7 @@ function startWandering(twinkle) {
     twinkle.wanderStopsLeft = Math.floor(Math.random() * 2) + 2;
 
     //record the starting time for daily events
-    twinkle.lastDailyEventcheck = Date.now();
+    twinkle.lastDailyEventcheck = gameNow();
 
     //choose the first wandering destination
     chooseWanderTarget(twinkle);
@@ -992,7 +1041,7 @@ function moveTwinkle(twinkle) {
         energyMultiplier = twinkle.energy / 40;
     }
 
-    let speed = twinkle.baseSpeed * twinkle.speedMultiplier * energyMultiplier;
+    let speed = twinkle.baseSpeed * twinkle.speedMultiplier * energyMultiplier * 0.2;
 
     //stop moving when energy reaches zero
     if (twinkle.energy <= 0) {
@@ -1023,7 +1072,7 @@ function updateRoomEnergy(twinkle) {
 
     //get the current time
     let currentTime = Math.min(
-        Date.now(),
+        gameNow(),
         twinkle.arrivalTime + twinkle.stayDuration
     );
 
@@ -1080,7 +1129,7 @@ function updateRoomEnergy(twinkle) {
 
 //update delayed avoidance effects
 function updateAvoidanceEffects(twinkle) {
-    let currentTime = Date.now();
+    let currentTime = gameNow();
 
     //check if the anxiety rebound is due 
     if (twinkle.avoidanceReboundAt > 0 && currentTime >= twinkle.avoidanceReboundAt) {
@@ -1116,22 +1165,22 @@ function applyStress(twinkle, amount) {
 
     //energy-based stress multiplier
     if (twinkle.energy < 20) {
-        multiplier = 2;
-    } else if (twinkle.energy < 40) {
         multiplier = 1.5;
+    } else if (twinkle.energy < 40) {
+        multiplier = 1.3;
     } else if (twinkle.energy < 70) {
-        multiplier = 1.2;
+        multiplier = 1.1;
     }
 
     //check the delayed effect of avoidance
-    if (Date.now() < twinkle.avoidanceStressUntil) {
+    if (gameNow() < twinkle.avoidanceStressUntil) {
         multiplier = 2;
 
         //only affect the next major stress event
         twinkle.avoidanceStressUntil = 0;
     }
     //calculate the actual stress
-    let stress = Math.round(amount * multiplier);
+    let stress = Math.round(amount * multiplier) * 0.65;
 
     //update anxiety
     twinkle.anxiety = Math.min(
@@ -1148,7 +1197,7 @@ function updateDailyEvents(twinkle) {
     }
 
     //get the current time
-    let currentTime = Date.now();
+    let currentTime = gameNow();
 
     //check once every five seconds
     if (currentTime - twinkle.lastDailyEventcheck < 5000) {
@@ -1271,7 +1320,11 @@ function checkBadHabits(twinkle) {
     let probability = 0.2;
 
     if (twinkle.anxiety >= 70) {
+        probability = 0.6;
+    } else if (twinkle.anxiety >= 50) {
         probability = 0.4;
+    } else if (twinkle.anxiety >= 30) {
+        probability = 0.2;
     }
 
     //randomly check if a bad habit occurs
@@ -1300,13 +1353,13 @@ function checkBadHabits(twinkle) {
     twinkle.badHabitChanges = "Energy " + energyChange + " | Health " + healthChange;
 
     //display the message for five seconds
-    twinkle.badHabitMessageUntil = Date.now() + 5000;
+    twinkle.badHabitMessageUntil = gameNow() + 5000;
 
     //record the bad habit
     twinkle.maladaptiveHistory.push({
         eventTitle: twinkle.majorEvent.title,
         behavior: habit.title,
-        time: Date.now()
+        time: gameNow()
     });
 
     console.log(twinkle.name, habit.title);
@@ -1328,7 +1381,7 @@ function updatePanic(twinkle) {
     }
 
     //get the current time
-    let currentTime = Date.now();
+    let currentTime = gameNow();
 
     //record the staring time of panic
     if (twinkle.lastPanicHealthCheck === 0) {
@@ -1369,7 +1422,7 @@ function updateRoomBehavior(twinkle) {
 
         //record when the activity is paused
         if (twinkle.behaviorPausedAt === 0) {
-            twinkle.behaviorPausedAt = Date.now();
+            twinkle.behaviorPausedAt = gameNow();
         }
 
         return;
@@ -1377,7 +1430,7 @@ function updateRoomBehavior(twinkle) {
 
     //resume the previous activity
     if (twinkle.behaviorPausedAt > 0) {
-        let pausedDuration = Date.now() - twinkle.behaviorPausedAt;
+        let pausedDuration = gameNow() - twinkle.behaviorPausedAt;
 
         //pause the room activity timer
         if (twinkle.state === "staying") {
@@ -1401,8 +1454,14 @@ function updateRoomBehavior(twinkle) {
             twinkle.currentRoom = twinkle.targetRoom;
             //change the character state
             twinkle.state = "staying";
+            //set the room staying duration
+            if (twinkle.currentRoom.type === "rest") {
+                twinkle.stayDuration = 15000;
+            } else {
+                twinkle.stayDuration = 12000;
+            }
             //record the arrvial time
-            twinkle.arrivalTime = Date.now();
+            twinkle.arrivalTime = gameNow();
             //initialize the energy update time
             twinkle.lastEnergyUpdate = twinkle.arrivalTime;
         }
@@ -1416,10 +1475,10 @@ function updateRoomBehavior(twinkle) {
         updateRoomEnergy(twinkle);
 
         //calculate how long the twinkle has stayed
-        let elapsedTime = Date.now() - twinkle.arrivalTime;
+        let elapsedTime = gameNow() - twinkle.arrivalTime;
 
         //check if the staying time is completed
-        if (elapsedTime >= twinkle.stayDuration) {
+        if (elapsedTime >= twinkle.stayDuration || twinkle.majorEventResolved === true) {
 
             //check bad habits befor leaving the room
             checkBadHabits(twinkle);
@@ -1448,7 +1507,7 @@ function updateRoomBehavior(twinkle) {
         updateDailyEvents(twinkle);
 
         //pause movement while displaying the event
-        if (Date.now() < twinkle.dailyMessageUntil) {
+        if (gameNow() < twinkle.dailyMessageUntil) {
             return;
         }
 
@@ -1511,7 +1570,7 @@ function updateGameTimer() {
     }
 
     //calculated the elapsed time
-    let elapsedTime = Date.now() - gameStartTime;
+    let elapsedTime = gameNow() - gameStartTime;
 
     //calculated the remaining time
     let remainningTime = Math.max(0, gameDuration - elapsedTime);
@@ -1801,10 +1860,10 @@ function drawSpeechBubble(twinkle, message, changes) {
 //get the display character name
 function getTwinkleDisplayNmae(twinkle) {
     //calculate the remaining game time
-    let remainningTime = gameDuration - (Date.now() - gameStartTime);
+    let remainningTime = gameDuration - (gameNow() - gameStartTime);
 
     //reveal personality in the last 90 seconds
-    if (gameStarted === true && remainningTime <= 90000) {
+    if (gameStarted === true && remainningTime <= 60000) {
         let personalityName = {
             social: "Social",
             sensitive: " Sensitive",
@@ -1859,7 +1918,7 @@ function applyCollisionReaction(twinkle) {
 
         twinkle.collisionMessage = "Oh no! I don't like being touched!";
     } else if (twinkle.personality === "social") {
-        twinkle.anxiety = Math.max(0, twinkle.anxiety - 3);
+        twinkle.anxiety = Math.max(0, twinkle.anxiety - 1);
 
         twinkle.collisionMessage = "Do you want to be friends";
 
@@ -1873,7 +1932,7 @@ function applyCollisionReaction(twinkle) {
     twinkle.collisionChanges = "Anxiety" + (change > 0 ? "+" : "") + change;
 
     //display the message for three sconds
-    twinkle.collisionmessageUntil = Date.now() + 3000;
+    twinkle.collisionmessageUntil = gameNow() + 3000;
 }
 
 function animate() {
@@ -1898,7 +1957,7 @@ function animate() {
     //loop through each Twinkle
     for (let twinkle of twinkles) {
 
-        if (gameStarted === true) {
+        if (gameStarted === true && gamePaused === false) {
             //check delayed avoidance effects
             updateAvoidanceEffects(twinkle);
 
@@ -1906,16 +1965,11 @@ function animate() {
             updatePanic(twinkle);
 
             // Change speed based on anxiety
-            if (twinkle.anxiety < 20) {
-                twinkle.speedMultiplier = 1;
-            } else if (twinkle.anxiety < 40) {
-                twinkle.speedMultiplier = 1.4;
-            } else if (twinkle.anxiety < 60) {
-                twinkle.speedMultiplier = 1.8;
-            } else if (twinkle.anxiety < 80) {
-                twinkle.speedMultiplier = 2.2;
-            } else {
-                twinkle.speedMultiplier = 2.8;
+            twinkle.speedMultiplier = 0.65 + twinkle.anxiety * 0.4
+
+            //temporary spped boost after collision
+            if (twinkle.personality === "need_space" && DataTransfer.now() < twinkle.collisionmessageUntil) {
+                twinkle.speedMultiplier *= 1.6
             }
 
             //update the movement and room behavior
@@ -1941,13 +1995,19 @@ function animate() {
 
 
         //calculate the remaining daily event time
-        let dailyTime = twinkle.dailyMessageUntil - Date.now();
+        let dailyTime = twinkle.dailyMessageUntil - gameNow();
 
-        if (Date.now() < twinkle.badHabitMessageUntil) {
+        //always display exhaustin
+        if (twinkle.energy < 20 && isResting === false) {
+            drawSpeechBubble(twinkle, "I'm exhausted...",
+                "Take me to the rest room."
+            );
+        }
+        else if (gameNow() < twinkle.badHabitMessageUntil) {
             drawSpeechBubble(twinkle, twinkle.badHabitMessage, twinkle.badHabitChanges);
         }
         //display the avoidance rebound speech bubble
-        else if (Date.now() < twinkle.avoidancemessageUntil) {
+        else if (gameNow() < twinkle.avoidancemessageUntil) {
 
             drawSpeechBubble(twinkle, twinkle.avoidanceMessage, twinkle.avoidanceChanges);
         }
@@ -1973,7 +2033,7 @@ function animate() {
         }
 
         //display the collision speech bubble
-        else if (dailyTime <= 0 && Date.now() < twinkle.collisionmessageUntil) {
+        else if (dailyTime <= 0 && gameNow() < twinkle.collisionmessageUntil) {
             drawSpeechBubble(twinkle, twinkle.collisionMessage, twinkle.collisionChanges);
         }
 
@@ -1987,11 +2047,19 @@ function animate() {
             drawTwinkleIcon(twinkle, eventIcons.panic);
         }
 
+        //display the exhausted message
+        else if (twinkle.energy <= 20) {
+            drawSpeechBubble(
+                twinkle, "I'm exhausted...",
+                "Take me to the rest room."
+            )
+        }
+
         //display the blinking major event icon
         else if (twinkle.majorEvent !== null && twinkle.majorEventResolved === false) {
 
             //make the icon blink every half second
-            if (Math.floor(Date.now() / 500) % 2 === 0) {
+            if (Math.floor(gameNow() / 500) % 2 === 0) {
                 drawTwinkleIcon(twinkle, eventIcons.major);
             }
         }
@@ -2001,7 +2069,7 @@ function animate() {
     }
 
     //only check collisions after the game starts
-    if (gameStarted === true) {
+    if (gameStarted === true && gamePaused === false) {
 
 
         //compare every pair of Twinkles
@@ -2100,7 +2168,7 @@ function generateCopingChoices(event) {
 function openChoiceBox(twinkle) {
 
     //stop the animation when the game ends
-    if (gameEnded === true) {
+    if (gameStarted === false || gameEnded === true || gamePaused === true) {
         return;
     }
 
@@ -2153,6 +2221,7 @@ function openChoiceBox(twinkle) {
     }
 
     choiceBox.style.display = "block";
+    pauseGame();
 
 }
 
@@ -2198,7 +2267,7 @@ function applyCopingChoice(twinkle, choice) {
 
     //set delayed effects for avoidance
     if (copingType === "avoidance") {
-        let currentTime = Date.now();
+        let currentTime = gameNow();
 
         //schedule.anxiety rebound after 30 seconds
         if (twinkle.avoidanceReboundAt === 0) {
@@ -2236,6 +2305,7 @@ function applyCopingChoice(twinkle, choice) {
     continueButton.addEventListener("click", function () {
 
         choiceBox.style.display = "none";
+        resumeGame();
     });
 
     //add button
@@ -2333,12 +2403,13 @@ function startAssistedRecovery(twinkle, room, cellIndex) {
 
     //start assisted recovery
     twinkle.assistedRecovery = true;
+    twinkle.stayDuration = 15000;
 
     //reset the previous panic and pause timers
     twinkle.lastPanicHealthCheck = 0;
     twinkle.behaviorPausedAt = 0;
 
-    twinkle.arrivalTime = Date.now();
+    twinkle.arrivalTime = gameNow();
     twinkle.lastEnergyUpdate = twinkle.arrivalTime;
 
     //clear the previous major event;
@@ -2393,7 +2464,7 @@ startThemeBtn.addEventListener("click", function () {
     }
 
     //record the game starting time
-    gameStartTime = Date.now();
+    gameStartTime = gameNow();
 
     gameStarted = true;
 })
