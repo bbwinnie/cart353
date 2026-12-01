@@ -113,6 +113,8 @@ let twinkles = [
         dailyMessage: "",
         dailyMessageUntil: 0,
         dailyEventType: null,
+        dailyAnxietyChange: 0,
+        dailyEnergyChange: 0,
 
         majorEvent: null,
 
@@ -130,6 +132,11 @@ let twinkles = [
 
         lastPanicHealthCheck: 0,
         behaviorPausedAt: 0,
+
+        //collision reaction properties
+        collisionMessage: "",
+        collisionChanges: "",
+        collisionmessageUntil: 0,
     },
     {
         //basic information
@@ -168,6 +175,8 @@ let twinkles = [
         dailyMessage: "",
         dailyMessageUntil: 0,
         dailyEventType: null,
+        dailyAnxietyChange: 0,
+        dailyEnergyChange: 0,
 
         majorEvent: null,
 
@@ -183,6 +192,11 @@ let twinkles = [
 
         lastPanicHealthCheck: 0,
         behaviorPausedAt: 0,
+
+        //collision reaction properties
+        collisionMessage: "",
+        collisionChanges: "",
+        collisionmessageUntil: 0,
     },
     {
         //basic information
@@ -221,6 +235,8 @@ let twinkles = [
         dailyMessage: "",
         dailyMessageUntil: 0,
         dailyEventType: null,
+        dailyAnxietyChange: 0,
+        dailyEnergyChange: 0,
 
         majorEvent: null,
 
@@ -236,6 +252,11 @@ let twinkles = [
 
         lastPanicHealthCheck: 0,
         behaviorPausedAt: 0,
+
+        //collision reaction properties
+        collisionMessage: "",
+        collisionChanges: "",
+        collisionmessageUntil: 0,
 
     },
     {
@@ -275,6 +296,8 @@ let twinkles = [
         dailyMessage: "",
         dailyMessageUntil: 0,
         dailyEventType: null,
+        dailyAnxietyChange: 0,
+        dailyEnergyChange: 0,
 
         majorEvent: null,
 
@@ -290,6 +313,11 @@ let twinkles = [
 
         lastPanicHealthCheck: 0,
         behaviorPausedAt: 0,
+
+        //collision reaction properties
+        collisionMessage: "",
+        collisionChanges: "",
+        collisionmessageUntil: 0,
 
     },
     {
@@ -329,6 +357,8 @@ let twinkles = [
         dailyMessage: "",
         dailyMessageUntil: 0,
         dailyEventType: null,
+        dailyAnxietyChange: 0,
+        dailyEnergyChange: 0,
 
         majorEvent: null,
 
@@ -344,6 +374,11 @@ let twinkles = [
 
         lastPanicHealthCheck: 0,
         behaviorPausedAt: 0,
+
+        //collision reaction properties
+        collisionMessage: "",
+        collisionChanges: "",
+        collisionmessageUntil: 0,
 
     }];
 
@@ -456,6 +491,10 @@ eventIcons.hassles.src = "./assets/images/icons/daily_hassle.png";
 eventIcons.uplifts.src = "./assets/images/icons/daily_uplift.png";
 eventIcons.panic.src = "./assets/images/icons/panic.png";
 eventIcons.recovery.src = "./assets/images/icons/health.png";
+
+//load the speech bubble image
+const speechBubble = new Image();
+speechBubble.src = "./assets/images/icons/dialogue.png"
 
 let characterImages = [
     "./assets/images/characters/twinkleBlue.png",
@@ -1104,6 +1143,10 @@ function updateDailyEvents(twinkle) {
 
     let dailyEvent = eventList[randomIndex];
 
+    //record the previous values
+    let previousAnxiety = twinkle.anxiety;
+    let previousEnergy = twinkle.energy;
+
     //update anxiety and energy
     twinkle.anxiety += dailyEvent.anxietyChange;
     twinkle.energy += dailyEvent.energyChange;
@@ -1111,6 +1154,10 @@ function updateDailyEvents(twinkle) {
     //keep all values between 0 and 100
     twinkle.energy = Math.max(0, Math.min(100, twinkle.energy));
     twinkle.anxiety = Math.max(0, Math.min(100, twinkle.anxiety));
+
+    //revord the actual changes
+    twinkle.dailyAnxietyChange = twinkle.anxiety - previousAnxiety;
+    twinkle.dailyEnergyChange = twinkle.energy - previousEnergy;
 
     //store the event message
     twinkle.dailyMessage = dailyEvent.text;
@@ -1655,6 +1702,44 @@ function drawTwinkleIcon(twinkle, image) {
     }
 };
 
+//display a speech bubble
+function drawSpeechBubble(twinkle, message, changes) {
+    let width = 300;
+    let height = 145;
+
+    //position above the character
+    let x = twinkle.x - width / 2;
+    let y = twinkle.y - height - 40;
+
+    //keep the bubble inside the canvas
+    x = Math.max(0, Math.min(x, canvas.width - width));
+    y = Math.max(0, y);
+
+    //dtaw the bubble image
+    if (speechBubble.complete && speechBubble.naturalWidth > 0) {
+        ctx.drawImage(
+            speechBubble,
+            53, 240, 1340, 648,
+            x, y, width, height
+        )
+
+        ctx.save();
+
+        //display the message
+        ctx.fillStyle = "#594637";
+        ctx.font = "22px 'pixelify Sans' ";
+        ctx.textAlign = "center";
+
+        ctx.fillText(message, x + width / 2, y + 55, width - 40);
+
+        //display anxiety and energy changes
+        ctx.font = "20px 'pixelify Sans' ";
+        ctx.fillText(changes, x + width / 2, y + 90, width - 40);
+
+        ctx.restore();
+    }
+}
+
 //get the display character name
 function getTwinkleDisplayNmae(twinkle) {
     //calculate the remaining game time
@@ -1682,6 +1767,8 @@ function drawTwinkleNameTag(twinkle) {
 
     ctx.save();
 
+    ctx.font = '16px "Pixelify Sans"';
+
     let textWidth = ctx.measureText(name).width;
     let paddingX = 22;
     let boxWidth = textWidth + paddingX * 2;
@@ -1698,12 +1785,37 @@ function drawTwinkleNameTag(twinkle) {
 
     //draw the name
     ctx.fillStyle = "#fffaf0";
-    ctx.font = '16px "Pixelify Sans"';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(name, twinkle.x, boxY + boxHeight / 2);
 
     ctx.restore();
+}
+
+//apply personality-based collision reactions
+function applyCollisionReaction(twinkle) {
+    let previousAnxiety = twinkle.anxiety;
+
+    if (twinkle.personality === "needs_space") {
+        twinkle.anxiety = Math.min(100, twinkle.anxiety + 5);
+
+        twinkle.collisionMessage = "Oh no! I don't like being touched!";
+    } else if (twinkle.personality === "social") {
+        twinkle.anxiety = Math.max(0, twinkle.anxiety - 3);
+
+        twinkle.collisionMessage = "Do you want to be friends";
+
+    } else {
+        return;
+    }
+
+    //revord the actual anxiety change
+    let change = twinkle.anxiety - previousAnxiety;
+
+    twinkle.collisionChanges = "Anxiety" + (change > 0 ? "+" : "") + change;
+
+    //display the message for three sconds
+    twinkle.collisionmessageUntil = Date.now() + 3000;
 }
 
 function animate() {
@@ -1720,10 +1832,10 @@ function animate() {
     //clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    drawMap(ctx);
-
     // draw the rooms on top of the map
+    drawMap(ctx);
     drawRooms(ctx);
+
 
     //loop through each Twinkle
     for (let twinkle of twinkles) {
@@ -1735,20 +1847,23 @@ function animate() {
             //update paninc effects
             updatePanic(twinkle);
 
+            // Change speed based on anxiety
+            if (twinkle.anxiety < 20) {
+                twinkle.speedMultiplier = 1;
+            } else if (twinkle.anxiety < 40) {
+                twinkle.speedMultiplier = 1.4;
+            } else if (twinkle.anxiety < 60) {
+                twinkle.speedMultiplier = 1.8;
+            } else if (twinkle.anxiety < 80) {
+                twinkle.speedMultiplier = 2.2;
+            } else {
+                twinkle.speedMultiplier = 2.8;
+            }
+
+            //update the movement and room behavior
+            updateRoomBehavior(twinkle);
         }
 
-        // Change speed based on anxiety
-        if (twinkle.anxiety < 20) {
-            twinkle.speedMultiplier = 1;
-        } else if (twinkle.anxiety < 40) {
-            twinkle.speedMultiplier = 1.4;
-        } else if (twinkle.anxiety < 60) {
-            twinkle.speedMultiplier = 1.8;
-        } else if (twinkle.anxiety < 80) {
-            twinkle.speedMultiplier = 2.2;
-        } else {
-            twinkle.speedMultiplier = 2.8;
-        }
 
         //draw the character image
         let size = 90;
@@ -1766,8 +1881,37 @@ function animate() {
             twinkle.currentRoom !== null &&
             twinkle.currentRoom.type === "rest";
 
-        //display the revocery icon
-        if (isResting === true) {
+
+        //calculate the remaining daily event time
+        let dailyTime = twinkle.dailyMessageUntil - Date.now();
+
+        //display the daily event icon for two seconds
+        if (dailyTime > 3000) {
+            let icon = eventIcons[twinkle.dailyEventType];
+
+            if (icon) {
+                drawTwinkleIcon(twinkle, icon);
+            }
+        }
+
+        //display the daily event speech bubble
+        else if (dailyTime > 0) {
+            let a = twinkle.dailyAnxietyChange;
+            let b = twinkle.dailyEnergyChange;
+
+            let changes = "Anxiety" + (a > 0 ? "+" : "") + a +
+                "| Energy" + (b > 0 ? "+" : "") + b;
+
+            drawSpeechBubble(twinkle, twinkle.dailyMessage, changes)
+        }
+
+        //display the collision speech bubble
+        else if (dailyTime <= 0 && Date.now() < twinkle.collisionmessageUntil) {
+            drawSpeechBubble(twinkle, twinkle.collisionMessage, twinkle.collisionChanges);
+        }
+
+        //display the recovery icon
+        else if (isResting === true) {
             drawTwinkleIcon(twinkle, eventIcons.recovery);
         }
 
@@ -1780,99 +1924,64 @@ function animate() {
         else if (twinkle.majorEvent !== null && twinkle.majorEventResolved === false) {
 
             //make the icon blink every half second
-
             if (Math.floor(Date.now() / 500) % 2 === 0) {
                 drawTwinkleIcon(twinkle, eventIcons.major);
             }
-        }
-
-        //display the daily event icon
-        else if (Date.now() < twinkle.dailyMessageUntil) {
-            let icon = eventIcons[twinkle.dailyEventType];
-
-            if (icon) {
-                drawTwinkleIcon(twinkle, icon);
-            }
-        }
-
-
-        if (gameStarted === true) {
-            //update the movement and room behavior
-            updateRoomBehavior(twinkle);
-
         }
 
         //update the character status card
         updateCharacterStatus(twinkle);
     }
 
-    //skip collision checks before the game starts
-    if (gameStarted === false) {
-
-        requestAnimationFrame(animate);
-        return;
-
-    }
-
-    //compare every pair of Twinkles
-    for (let i = 0; i < twinkles.length; i++) {
-        for (let j = i + 1; j < twinkles.length; j++) {
-
-            //get the two Twinkles being compared
-            let twinkleX = twinkles[i]
-            let twinkleY = twinkles[j]
-
-            if (twinkleX === draggedTwinkle || twinkleY === draggedTwinkle) {
-                continue;
-            }
-
-            //Calculate the horizontal and vertical distance
-            let dx = twinkleX.x - twinkleY.x
-            let dy = twinkleX.y - twinkleY.y
-
-            //calculate the distance between the two Twinkles
-            let distance = Math.sqrt(dx * dx + dy * dy)
-
-            // record collision pair 
-            let collisionKey = i + "-" + j;
-
-            //if collision
-            if (distance < 60) {
-
-                // if the two characters are not in the record
-                if (!activeCollisions.has(collisionKey)) {
-
-                    // also the personality is need_space, adding anxiety level and bounce  
-                    if (twinkleX.personality === "needs_space") {
-                        twinkleX.anxiety += 5;
+    //only check collisions after the game starts
+    if (gameStarted === true) {
 
 
-                        if (twinkleX.anxiety > 100) {
-                            twinkleX.anxiety = 100;
-                        }
-                    }
+        //compare every pair of Twinkles
+        for (let i = 0; i < twinkles.length; i++) {
 
-                    if (twinkleY.personality === "needs_space") {
-                        twinkleY.anxiety += 5;
+            for (let j = i + 1; j < twinkles.length; j++) {
 
+                //get the two Twinkles being compared
+                let twinkleX = twinkles[i]
+                let twinkleY = twinkles[j]
 
-                        if (twinkleY.anxiety > 100) {
-                            twinkleY.anxiety = 100;
-                        }
-                    }
-
-                    //adding the record
-                    activeCollisions.add(collisionKey);
+                if (twinkleX === draggedTwinkle || twinkleY === draggedTwinkle) {
+                    continue;
                 }
 
-            } else {
+                //Calculate the horizontal and vertical distance
+                let dx = twinkleX.x - twinkleY.x
+                let dy = twinkleX.y - twinkleY.y
 
-                // delete the record
-                activeCollisions.delete(collisionKey);
+                //calculate the distance between the two Twinkles
+                let distance = Math.sqrt(dx * dx + dy * dy)
+
+                // record collision pair 
+                let collisionKey = i + "-" + j;
+
+                //if collision
+                if (distance < 60) {
+
+                    // if the two characters are not in the record
+                    if (!activeCollisions.has(collisionKey)) {
+
+                        //apply collision reactions
+                        applyCollisionReaction(twinkleX);
+                        applyCollisionReaction(twinkleY);
+
+                        //adding the record
+                        activeCollisions.add(collisionKey);
+                    }
+
+                } else {
+
+                    // delete the record
+                    activeCollisions.delete(collisionKey);
+                }
+
             }
-
         }
-
         // console.log(twinkles[4].anxiety);
     }
 
