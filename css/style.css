@@ -26,6 +26,16 @@ canvas {
     height: 1000px;
 }
 
+#mapArea {
+    position: relative;
+    width: fit-content;
+    margin: 0 auto;
+}
+
+#mapArea #gameCanvas {
+    display: block;
+}
+
 /* Game introduction */
 #themeIntro {
     position: absolute;
@@ -33,10 +43,11 @@ canvas {
     left: 50%;
     transform: translate(-50%, -50%);
 
-    width: 450px;
-    max-width: 85vw;
+    width: 650px;
+    max-width: 90vw;
+    max-height: 85vh;
     box-sizing: border-box;
-    padding: 30px;
+    padding: 25px 30px;
 
     background-color: #fff4dd;
     color: #705641;
@@ -47,12 +58,58 @@ canvas {
     font-family: "Pixelify Sans", sans-serif;
 
     z-index: 100;
+
+    overflow-y: auto;
 }
 
 #themeIntro h2 {
     font-size: 32px;
     margin-top: 0;
 }
+
+.roomIntroduction {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0;
+    margin: 12px 0 20px;
+    text-align: left;
+    background-color: transparent;
+}
+
+#themeIntro .roomIntroduction p {
+    font-size: 16px;
+    line-height: 1.4;
+    margin: 0;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.roomIntroduction p {
+    padding: 12px;
+    border-radius: 8px;
+}
+
+/* Study - Beige */
+.roomIntroduction p:nth-child(1) {
+    background-color: #efdfc8;
+}
+
+/* Work - Blue */
+.roomIntroduction p:nth-child(2) {
+    background-color: #d5e7f2;
+}
+
+/* Social - Pink */
+.roomIntroduction p:nth-child(3) {
+    background-color: #f3d7dc;
+}
+
+/* Rest - Green */
+.roomIntroduction p:nth-child(4) {
+    background-color: #dceacb;
+}
+
 
 #themeIntro p {
     font-size: 18px;
@@ -208,9 +265,9 @@ canvas {
     box-sizing: border-box;
     padding: 25px;
 
-    background-color: #fff8eb;
-    color: #514b60;
-    border: 2px solid #b4a5c1;
+    background-color: #fff4dd;
+    color: #705641;
+    border: 3px solid #c4a47c;
     border-radius: 12px;
 
     z-index: 100;
@@ -223,6 +280,60 @@ canvas {
 #tipsBox p {
     font-size: 14px;
     line-height: 1.5;
+}
+
+/* Recovery tips book button */
+#tipsButton {
+    position: absolute;
+    transform: translate(-50%, -50%);
+
+    background: none;
+    border: none;
+    padding: 0;
+
+    width: 4%;
+    cursor: pointer;
+    z-index: 5;
+}
+
+#tipsButton img {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    transition: transform 0.2s;
+}
+
+#tipsButton:hover img {
+    animation: none;
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 15px #ffb52e);
+}
+
+#tipsButton::after {
+    content: "Tips";
+    display: block;
+
+    font-family: "Pixelify Sans", sans-serif;
+    font-size: 20px;
+
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.45);
+
+    border-radius: 6px;
+    padding: 2px 8px;
+    margin-top: 4px;
+}
+
+#closeTipsButton {
+    font-family: "Pixelify Sans", sans-serif;
+    font-size: 18px;
+    background-color: #c5dfb5;
+    color: #455f38;
+    border: 2px solid #819d69;
+    border-radius: 8px;
+    padding: 8px 25px;
+    cursor: pointer;
 }
 
 /* Opening screen */
@@ -309,4 +420,20 @@ canvas {
 /* hide the game before entering*/
 #gameScreen {
     display: none;
+}
+
+@keyframes bookGlow {
+
+    0%,
+    100% {
+        filter: drop-shadow(0 0 3px #ffd36b);
+    }
+
+    50% {
+        filter: drop-shadow(0 0 12px #ffb52e);
+    }
+}
+
+#tipsButton img {
+    animation: bookGlow 2s ease-in-out infinite;
 }

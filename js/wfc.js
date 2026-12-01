@@ -993,6 +993,26 @@ function drawRooms(ctx) {
             ctx.fillRect(x, y, width, height);
         }
 
+        const roomLabel = room.type.toUpperCase();
+
+        const labelWidth = 110;
+        const labelHeight = 24;
+        const labelX = x + width / 2 - labelWidth / 2;
+        const labelY = y + 10;
+
+        //draw the room label
+        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.beginPath();
+        ctx.roundRect(labelX, labelY, labelWidth, labelHeight, 6);
+        ctx.fill();
+
+        //draw the room name
+        ctx.fillStyle = "#fffaf0";
+        ctx.font = 'bold 16px "Pixelify Sans"';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(roomLabel, labelX + labelWidth / 2, labelY + labelHeight / 2);
+
         ctx.restore();
 
         // get the entrance cell position

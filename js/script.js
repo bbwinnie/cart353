@@ -1064,6 +1064,18 @@ function updateCharacterStatus(twinkle) {
     twinkle.status.querySelector(".healthBar").style.width = twinkle.health + "%";
 }
 
+//place the recovery tips book inside the rest room
+function positionTipsBook() {
+    for (let room of mapRooms) {
+        if (room.type === "rest") {
+            let x = room.col + room.width - 0.4;
+            let y = room.row + room.height - 0.4;
+            tipsButton.style.left = (x / cols * 100) + "%";
+            tipsButton.style.top = (x / rows * 100) + "%";
+        }
+    }
+}
+
 function animate() {
 
     //clear canvas
@@ -1434,6 +1446,8 @@ enterButton.addEventListener("click", function () {
 
         //initialize the character
         initializeTwinkles();
+
+        positionTipsBook();
 
         animate();
     }

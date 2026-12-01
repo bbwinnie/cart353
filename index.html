@@ -63,7 +63,13 @@
 
             </template>
 
-            <canvas id="gameCanvas"></canvas>
+            <div id="mapArea">
+                <canvas id="gameCanvas"></canvas>
+
+                <button id="tipsButton" title="Recovery Tips">
+                    <img src="./assets/images/icons/recovery_tips.png" alt="Recovery Tips">
+                </button>
+            </div>
 
             <div id="themeIntro">
 
@@ -82,12 +88,24 @@
                 <p>The goal is not to eliminate anxiety,
                     but to learn how to live with it.</p>
 
+                <h3>Explore the Four Rooms</h3>
+
+                <div class="roomIntroduction">
+
+                    <p><strong>Study:</strong> Academic challenges and learning.</p>
+
+                    <p><strong>Work:</strong> Responsibilities and work-related stress.</p>
+
+                    <p><strong>Social:</strong> Relationships and social challenges.</p>
+
+                    <p><strong>Rest:</strong> Recover energy and gradually reduce anxiety.</p>
+
+                </div>
+
                 <button id="startThemeBtn">Start Game</button>
 
             </div>
 
-
-            <button id="tipsButton">Recovery Tips</button>
 
             <div id="tipsBox">
 
