@@ -428,6 +428,16 @@ canvas {
     display: none;
 }
 
+/* game timer */
+#gameTimer {
+    font-family: "Pixelify Sans", sans-serif;
+    font-size: 36px;
+    color: white;
+    text-align: center;
+    margin: 10px;
+}
+
+
 @keyframes bookGlow {
 
     0%,

@@ -39,6 +39,12 @@ const gameScreen = document.getElementById("gameScreen");
 //game start
 let gameStarted = false;
 
+//game timer properties
+const gameTimer = document.getElementById("gameTimer");
+const gameDuration = 5 * 60 * 1000;
+let gameStartTime = 0;
+let gameEnded = false;
+
 //character interaction
 let activeCollisions = new Set();
 let selectedTwinkle = null;
@@ -117,6 +123,9 @@ let twinkles = [
         avoidanceStressUntil: 0,
 
         assistedRecovery: false,
+
+        lastPanicHealthCheck: 0,
+        behaviorPausedAt: 0,
     },
     {
         //basic information
@@ -167,6 +176,9 @@ let twinkles = [
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
+
+        lastPanicHealthCheck: 0,
+        behaviorPausedAt: 0,
     },
     {
         //basic information
@@ -217,6 +229,9 @@ let twinkles = [
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
+
+        lastPanicHealthCheck: 0,
+        behaviorPausedAt: 0,
 
     },
     {
@@ -269,6 +284,9 @@ let twinkles = [
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
 
+        lastPanicHealthCheck: 0,
+        behaviorPausedAt: 0,
+
     },
     {
         //basic information
@@ -319,6 +337,9 @@ let twinkles = [
         //avoidance properties 
         avoidanceReboundAt: 0,
         avoidanceStressUntil: 0,
+
+        lastPanicHealthCheck: 0,
+        behaviorPausedAt: 0,
 
     }];
 
@@ -1166,6 +1187,45 @@ function checkBadHabits(twinkle) {
     console.log(twinkle.name, habit.title);
 }
 
+//update health during panic
+function updatePanic(twinkle) {
+
+    //check if the twinkle is resting
+    let isResting =
+        twinkle.state === "staying" &&
+        twinkle.currentRoom !== null &&
+        twinkle.currentRoom.type === "rest";
+
+    //stop health loos when anxiety -- or the twinkle rests
+    if (twinkle.anxiety < 80 || isResting === true) {
+        twinkle.lastPanicHealthCheck = 0;
+        return;
+    }
+
+    //get the current time
+    let currentTime = Date.now();
+
+    //record the staring time of panic
+    if (twinkle.lastPanicHealthCheck === 0) {
+        twinkle.lastPanicHealthCheck = currentTime;
+        return;
+    }
+
+    //reduce health every five seconds
+    if (currentTime - twinkle.lastPanicHealthCheck >= 5000) {
+        twinkle.health = Math.max(0, twinkle.health - 5);
+
+        //update the recorded time
+        twinkle.lastPanicHealthCheck = currentTime;
+
+        console.log(twinkle.name + 'is panicking');
+    }
+
+
+
+}
+
+
 //update the room behavior of each twinkle
 function updateRoomBehavior(twinkle) {
 
@@ -1179,9 +1239,29 @@ function updateRoomBehavior(twinkle) {
         twinkle.currentRoom !== null &&
         twinkle.currentRoom.type === "rest";
 
-    //stop acticites when energy is depleted
-    if (twinkle.energy <= 0 && isResting === false) {
+    //stop acticites during panic or exhaustion
+    if ((twinkle.energy <= 0 || twinkle.anxiety >= 80) && isResting === false) {
+
+        //record when the activity is paused
+        if (twinkle.behaviorPausedAt === 0) {
+            twinkle.behaviorPausedAt = Date.now();
+        }
+
         return;
+    }
+
+    //resume the previous activity
+    if (twinkle.behaviorPausedAt > 0) {
+        let pausedDuration = Date.now() - twinkle.behaviorPausedAt;
+
+        //pause the room activity timer
+        if (twinkle.state === "staying") {
+            twinkle.arrivalTime += pausedDuration;
+            twinkle.lastEnergyUpdate += pausedDuration;
+        }
+
+        //rest the pause time
+        twinkle.behaviorPausedAt = 0;
     }
 
     //check if the twinkle is walking
@@ -1295,7 +1375,80 @@ function positionTipsBook() {
     }
 }
 
+//update the remaining game time
+function updateGameTimer() {
+    //only update the timer during the game
+    if (gameStarted === false || gameEnded === true) {
+        return;
+    }
+
+    //calculated the elapsed time
+    let elapsedTime = Date.now() - gameStartTime;
+
+    //calculated the remaining time
+    let remainningTime = Math.max(0, gameDuration - elapsedTime);
+
+    //convert millisec into sec
+    let totalSecounds = Math.ceil(remainningTime / 1000);
+
+    //calculate mimutes and sec
+    let minutes = Math.floor(totalSecounds / 60);
+
+    let seconds = totalSecounds % 60;
+
+    //format the display time
+    gameTimer.textContent =
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+
+    //end the game when time runs out
+    if (remainningTime <= 0) {
+        endGame();
+    }
+
+}
+
+//end the game
+function endGame() {
+
+    if (gameEnded === true) {
+        return;
+    }
+
+    //stop all game activities
+    gameStarted = false;
+    gameEnded = true;
+
+    //reset dragging properties
+    if (draggedTwinkle !== null) {
+        draggedTwinkle.x = dragStartX;
+        draggedTwinkle.y = dragStartY;
+    }
+
+    draggedTwinkle = null;
+    isDragging = false;
+
+    //close all popup boxes
+    choiceBox.style.display = "none";
+    warningBox.style.display = "none";
+    tipsBox.style.display = "none";
+
+    selectedTwinkle = null;
+
+    //display the final result
+    console.log("game over");
+}
+
 function animate() {
+
+
+    // update the game timer
+    updateGameTimer();
+
+    //stop the animation when the game ends
+    if (gameEnded === true) {
+        return;
+    }
 
     //clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1311,6 +1464,9 @@ function animate() {
         if (gameStarted === true) {
             //check delayed avoidance effects
             updateAvoidanceEffects(twinkle);
+
+            //update paninc effects
+            updatePanic(twinkle);
 
         }
 
@@ -1510,6 +1666,11 @@ function generateCopingChoices(event) {
 }
 
 function openChoiceBox(twinkle) {
+
+    //stop the animation when the game ends
+    if (gameEnded === true) {
+        return;
+    }
 
     //only select characters with an active event
     if (twinkle.majorEvent === null || twinkle.majorEventResolved === true) {
@@ -1741,6 +1902,10 @@ function startAssistedRecovery(twinkle, room, cellIndex) {
     //start assisted recovery
     twinkle.assistedRecovery = true;
 
+    //reset the previous panic and pause timers
+    twinkle.lastPanicHealthCheck = 0;
+    twinkle.behaviorPausedAt = 0;
+
     twinkle.arrivalTime = Date.now();
     twinkle.lastEnergyUpdate = twinkle.arrivalTime;
 
@@ -1795,5 +1960,9 @@ startThemeBtn.addEventListener("click", function () {
         chooseNextActivity(twinkle);
     }
 
+    //record the game starting time
+    gameStartTime = Date.now();
+
     gameStarted = true;
 })
+
