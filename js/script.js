@@ -441,6 +441,22 @@ const badHabits = [
     }
 ];
 
+//store the event icons
+const eventIcons = {
+    major: new Image(),
+    hassles: new Image(),
+    uplifts: new Image(),
+    panic: new Image(),
+    recovery: new Image()
+};
+
+//load the event icon images
+eventIcons.major.src = "./assets/images/icons/major_event.png";
+eventIcons.hassles.src = "./assets/images/icons/daily_hassle.png";
+eventIcons.uplifts.src = "./assets/images/icons/daily_uplift.png";
+eventIcons.panic.src = "./assets/images/icons/panic.png";
+eventIcons.recovery.src = "./assets/images/icons/health.png";
+
 let characterImages = [
     "./assets/images/characters/twinkleBlue.png",
     "./assets/images/characters/twinkleGreen.png",
@@ -473,6 +489,7 @@ for (let twinkle of twinkles) {
     //create the character name
     let name = document.createElement("span");
     name.textContent = twinkle.name;
+    twinkle.nameLabel = name;
 
     //add the avatar and name to the button
     button.appendChild(avatar);
@@ -1356,6 +1373,9 @@ function updateRoomBehavior(twinkle) {
 
 //update the character status card
 function updateCharacterStatus(twinkle) {
+    //update the diplayed character name
+    twinkle.nameLabel.textContent = getTwinkleDisplayNmae(twinkle);
+
     // update the displayed values
     twinkle.status.querySelector(".anxietyValue").textContent = Math.round(twinkle.anxiety);
     twinkle.status.querySelector(".energyValue").textContent = twinkle.energy;
@@ -1624,6 +1644,68 @@ function showEpilogue() {
 
 }
 
+//draw an icon above the twinkle
+function drawTwinkleIcon(twinkle, image) {
+    let iconSize = 45;
+
+    //check if the image is loaded
+    if (image.complete && image.naturalWidth > 0) {
+        ctx.drawImage(image, twinkle.x + 25, twinkle.y - 65, iconSize, iconSize);
+
+    }
+};
+
+//get the display character name
+function getTwinkleDisplayNmae(twinkle) {
+    //calculate the remaining game time
+    let remainningTime = gameDuration - (Date.now() - gameStartTime);
+
+    //reveal personality in the last 90 seconds
+    if (gameStarted === true && remainningTime <= 90000) {
+        let personalityName = {
+            social: "Social",
+            sensitive: " Sensitive",
+            independent: "Independent",
+            perfectionist: "Perfectionist",
+            needs_space: "Needs Space"
+        }
+
+        return personalityName[twinkle.personality];
+    }
+
+    //display the original name
+    return twinkle.name;
+}
+
+function drawTwinkleNameTag(twinkle) {
+    let name = getTwinkleDisplayNmae(twinkle);
+
+    ctx.save();
+
+    let textWidth = ctx.measureText(name).width;
+    let paddingX = 22;
+    let boxWidth = textWidth + paddingX * 2;
+    let boxHeight = 30;
+
+    let boxX = twinkle.x - boxWidth / 2;
+    let boxY = twinkle.y + 42;
+
+    //draw the name label
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 6);
+    ctx.fill();
+
+    //draw the name
+    ctx.fillStyle = "#fffaf0";
+    ctx.font = '16px "Pixelify Sans"';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(name, twinkle.x, boxY + boxHeight / 2);
+
+    ctx.restore();
+}
+
 function animate() {
 
 
@@ -1675,64 +1757,44 @@ function animate() {
             ctx.drawImage(twinkle.image, twinkle.x - size / 2, twinkle.y - size / 2, size, size);
         }
 
-        ctx.fillStyle = "white";
-        ctx.font = "20px Arial";
+        //display the character name
+        drawTwinkleNameTag(twinkle);
 
-        ctx.fillText(
-            twinkle.name,
-            twinkle.x + 40,
-            twinkle.y
-        )
+        //check if the twinkle is resting
+        let isResting =
+            twinkle.state === "staying" &&
+            twinkle.currentRoom !== null &&
+            twinkle.currentRoom.type === "rest";
 
-        // ctx.fillText(
-        //     "personality:" + twinkle.personality,
-        //     twinkle.x + 40,
-        //     twinkle.y + 50
-        // );
+        //display the revocery icon
+        if (isResting === true) {
+            drawTwinkleIcon(twinkle, eventIcons.recovery);
+        }
 
+        //display the panic icon
+        else if (twinkle.anxiety >= 80) {
+            drawTwinkleIcon(twinkle, eventIcons.panic);
+        }
 
-        // Display the current daily event
-        if (Date.now() < twinkle.dailyMessageUntil) {
+        //display the blinking major event icon
+        else if (twinkle.majorEvent !== null && twinkle.majorEventResolved === false) {
 
-            if (twinkle.dailyEventType === "hassles") {
-                ctx.fillStyle = "#e85d5d";
-            } else {
-                ctx.fillStyle = "#57c785";
+            //make the icon blink every half second
+
+            if (Math.floor(Date.now() / 500) % 2 === 0) {
+                drawTwinkleIcon(twinkle, eventIcons.major);
             }
-
-            ctx.fillText(
-                twinkle.dailyMessage,
-                twinkle.x + 40,
-                twinkle.y + 150
-            );
         }
 
-        // Display the major stress event
-        if (twinkle.majorEvent !== null && twinkle.majorEventResolved === false) {
+        //display the daily event icon
+        else if (Date.now() < twinkle.dailyMessageUntil) {
+            let icon = eventIcons[twinkle.dailyEventType];
 
-            ctx.save();
-
-            ctx.fillStyle = "red";
-            ctx.font = "bold 30px Arial";
-
-            // Display an exclamation mark
-            ctx.fillText(
-                "!",
-                twinkle.x - 5,
-                twinkle.y - 45
-            );
-
-            // Display the event title
-            ctx.font = "20px Arial";
-
-            ctx.fillText(
-                twinkle.majorEvent.title,
-                twinkle.x + 40,
-                twinkle.y + 150
-            );
-
-            ctx.restore();
+            if (icon) {
+                drawTwinkleIcon(twinkle, icon);
+            }
         }
+
 
         if (gameStarted === true) {
             //update the movement and room behavior
