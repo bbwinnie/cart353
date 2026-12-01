@@ -437,6 +437,45 @@ canvas {
     margin: 10px;
 }
 
+/* Epilogue screen */
+#epilogueScreen {
+    display: none;
+    min-height: 100vh;
+    background-color: #101a35;
+    color: white;
+    padding: 40px;
+    text-align: center;
+}
+
+#epilogueScreen h1 {
+    font-family: "Pixelify Sans", sans-serif;
+    font-size: 48px;
+    color: #fee598;
+}
+
+#epilogueContent {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 40px auto;
+    max-width: 1400px;
+}
+
+.epilogueCard {
+    background-color: #202d48;
+    border-radius: 20px;
+    padding: 25px;
+    line-height: 1.6;
+}
+
+.epilogueCard img {
+    width: 100px;
+}
+
+.epilogueCard h2 {
+    font-family: "Pixelify Sans", sans-serif;
+    color: #fee598;
+}
 
 @keyframes bookGlow {
 

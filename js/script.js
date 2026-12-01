@@ -36,6 +36,10 @@ const enterButton = document.getElementById("enterButton");
 const openingScreen = document.getElementById("openingScreen");
 const gameScreen = document.getElementById("gameScreen");
 
+//get the epilogue elements
+const epilogueScreen = document.getElementById("epilogueScreen");
+const epilogueContent = document.getElementById("epilogueContent");
+
 //game start
 let gameStarted = false;
 
@@ -1436,7 +1440,188 @@ function endGame() {
     selectedTwinkle = null;
 
     //display the final result
-    console.log("game over");
+    showEpilogue();
+}
+
+//find the most frequently used coping strategy
+function getMostUsedCoping(twinkle) {
+
+    let copingCounts = {
+        problem_focused: 0,
+        emotion_focused: 0,
+        social_support: 0,
+        avoidance: 0
+    };
+
+    //count each coping strategy
+    for (let record of twinkle.copingHistory) {
+
+        copingCounts[record.copingType]++;
+    }
+
+    let mostUsed = null;
+    let hightestCount = 0;
+
+    //find the strategy with the highest count
+    for (let type in copingCounts) {
+        if (copingCounts[type] > hightestCount) {
+
+            hightestCount = copingCounts[type];
+            mostUsed = type;
+        }
+
+    }
+
+    return mostUsed;
+
+}
+
+//generate the final story of each twinkle
+function generateEpilogue(twinkle) {
+
+    let story = "";
+
+    //describe the character's personality
+    if (twinkle.personality === "social") {
+
+        story += "Connection with others is important to this Twinkle. ";
+
+    } else if (twinkle.personality === "sensitive") {
+
+        story += "This Twinkle is sensitive to the world around them. ";
+
+    } else if (twinkle.personality === "independent") {
+
+        story += "This Twinkle prefers to face challenges independently. ";
+
+    } else if (twinkle.personality === "perfectionist") {
+
+        story += "This Twinkle often sets high expectations for themselves. ";
+
+    } else if (twinkle.personality === "needs_space") {
+
+        story += "This Twinkle values personal space and quiet moments. ";
+
+    }
+
+    //get the most frequently used coping strategy
+    let mostUsed = getMostUsedCoping(twinkle);
+
+    //describe the coping experience
+    if (mostUsed === "problem_focused") {
+
+        story += "They often tried to solve their problems directly. ";
+
+    } else if (mostUsed === "emotion_focused") {
+
+        story += "They often tried to manage their emotions. ";
+
+    } else if (mostUsed === "social_support") {
+
+        story += "They often received support from others. ";
+
+    } else if (mostUsed === "avoidance") {
+
+        story += "They often avoided stressful situations, finding temporary relief but leaving problems unresolved. ";
+
+    } else {
+
+        story += "They faced the challenges of the day without guided coping support. ";
+
+    }
+
+    //describe unhealthy coping behaviors
+    if (twinkle.maladaptiveHistory.length > 0) {
+
+        story += "They sometimes turned to unhealthy habits, which affected their well-being. ";
+
+    }
+
+    //describe the final anxiety level
+    if (twinkle.anxiety >= 80) {
+
+        story += "At the end of the day, they still felt overwhelmed. ";
+
+    } else if (twinkle.anxiety > 50) {
+
+        story += "Some stress remained unresolved. ";
+
+    } else {
+
+        story += "They ended the day in a calmer emotional state. ";
+
+    }
+
+    //describe the final energy level
+    if (twinkle.energy < 20) {
+
+        story += "They needed more time to rest and recover. ";
+
+    }
+
+    //describe the final health level
+    if (twinkle.health < 50) {
+
+        story += "Their physical well-being also needed attention. ";
+
+    }
+
+    return story;
+
+}
+
+//display the epilogue screen
+function showEpilogue() {
+
+    //hide the game screen
+    gameScreen.style.display = 'none';
+
+    //show the epilogue screen
+    epilogueScreen.style.display = "block";
+
+    //clear the previous content
+    epilogueContent.innerHTML = "";
+
+    //create a final story for each twinkle
+    for (let twinkle of twinkles) {
+
+        //create the character card
+        let card = document.createElement("div");
+        card.className = "epilogueCard";
+
+        //create the character image
+        let image = document.createElement("img");
+        image.src = twinkle.image.src;
+
+        //create the character name
+        let name = document.createElement("h2");
+        name.textContent = twinkle.name;
+
+        //display the personality
+        let personality = document.createElement("p");
+        personality.textContent = twinkle.personality.replace("_", " ");
+
+        //generate the final story
+        let story = document.createElement("p");
+        story.textContent = generateEpilogue(twinkle);
+
+        //display the final status
+        let status = document.createElement("p");
+
+        status.textContent = "Anxiety:" + Math.round(twinkle.anxiety) +
+            "| Energy:" + Math.round(twinkle.energy) +
+            "| Health:" + Math.round(twinkle.health);
+
+        card.append(image);
+        card.append(name);
+        card.append(personality);
+        card.append(story);
+        card.append(status);
+
+        //add the card to the epilogue screen
+        epilogueContent.appendChild(card);
+    }
+
 }
 
 function animate() {
