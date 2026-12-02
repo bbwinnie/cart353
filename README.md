@@ -25,6 +25,8 @@ I wanted tho explore these concepts through an interactive game. The five charac
 
 The main message is that we cannot avoid all stress in life, but we can learn how to manage it, understand our own needs, and revognize when we need rest or support.
 
+- [PSYC 241 — Coping Lecture Slides](./reference/Psychological%20Factors%20in%20Stress%20-%202016.pdf)
+
 ## How to Play
 The game lasts three minutes. Your goal is to help the five Twinkles manage their anxiety, energy, and health.
 
