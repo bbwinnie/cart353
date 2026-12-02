@@ -622,6 +622,12 @@ canvas {
     color: #fee598;
 }
 
+.legendItem small {
+    margin-left: 6px;
+    opacity: 0.7;
+    font-size: 12px;
+}
+
 @keyframes bookGlow {
 
     0%,
