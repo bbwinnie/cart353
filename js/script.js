@@ -573,6 +573,7 @@ function resumeGame() {
             twinkle.currentRoom.type !== "rest" && twinkle.behaviorPausedAt === 0) {
 
             twinkle.arrivalTime -= pausedDuration;
+            twinkle.lastEnergyUpdate -= pausedDuration;
 
         }
     }
@@ -667,7 +668,7 @@ fetch("./assets/json/dailyEvents.json")
 
 let personalityReactions = {};
 
-fetch("./asset/json/personalityReactions.json")
+fetch("./assets/json/personalityReactions.json")
     .then(response => response.json())
     .then(data => {
         personalityReactions = data;
@@ -1041,7 +1042,7 @@ function moveTwinkle(twinkle) {
         energyMultiplier = twinkle.energy / 40;
     }
 
-    let speed = twinkle.baseSpeed * twinkle.speedMultiplier * energyMultiplier * 0.2;
+    let speed = twinkle.baseSpeed * twinkle.speedMultiplier * energyMultiplier * 0.65;
 
     //stop moving when energy reaches zero
     if (twinkle.energy <= 0) {
@@ -1180,7 +1181,7 @@ function applyStress(twinkle, amount) {
         twinkle.avoidanceStressUntil = 0;
     }
     //calculate the actual stress
-    let stress = Math.round(amount * multiplier) * 0.65;
+    let stress = Math.round(amount * multiplier * 0.65);
 
     //update anxiety
     twinkle.anxiety = Math.min(
@@ -1548,18 +1549,6 @@ function updateCharacterStatus(twinkle) {
     twinkle.status.querySelector(".anxietyBar").style.width = twinkle.anxiety + "%";
     twinkle.status.querySelector(".energyBar").style.width = twinkle.energy + "%";
     twinkle.status.querySelector(".healthBar").style.width = twinkle.health + "%";
-}
-
-//place the recovery tips book inside the rest room
-function positionTipsBook() {
-    for (let room of mapRooms) {
-        if (room.type === "rest") {
-            let x = room.col + room.width - 0.4;
-            let y = room.row + room.height - 0.4;
-            tipsButton.style.left = (x / cols * 100) + "%";
-            tipsButton.style.top = (y / rows * 100) + "%";
-        }
-    }
 }
 
 //update the remaining game time
@@ -1965,10 +1954,10 @@ function animate() {
             updatePanic(twinkle);
 
             // Change speed based on anxiety
-            twinkle.speedMultiplier = 0.65 + twinkle.anxiety * 0.4
+            twinkle.speedMultiplier = 0.65 + twinkle.anxiety * 0.04
 
             //temporary spped boost after collision
-            if (twinkle.personality === "need_space" && DataTransfer.now() < twinkle.collisionmessageUntil) {
+            if (twinkle.personality === "needs_space" && gameNow() < twinkle.collisionmessageUntil) {
                 twinkle.speedMultiplier *= 1.6
             }
 
@@ -2045,14 +2034,6 @@ function animate() {
         //display the panic icon
         else if (twinkle.anxiety >= 80) {
             drawTwinkleIcon(twinkle, eventIcons.panic);
-        }
-
-        //display the exhausted message
-        else if (twinkle.energy <= 20) {
-            drawSpeechBubble(
-                twinkle, "I'm exhausted...",
-                "Take me to the rest room."
-            )
         }
 
         //display the blinking major event icon
@@ -2445,8 +2426,6 @@ enterButton.addEventListener("click", function () {
 
         //initialize the character
         initializeTwinkles();
-
-        positionTipsBook();
 
         animate();
     }
