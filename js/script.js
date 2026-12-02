@@ -436,33 +436,33 @@ let twinkles = [
 //energy changes per second based on personality and room
 const roomEnergyEffects = {
     social: {
-        study: -1,
-        work: -1,
-        social: -1,
+        study: -0.3,
+        work: -0.3,
+        social: -0.1,
         rest: 2
     },
     sensitive: {
-        study: -1,
-        work: -2,
-        social: -1,
+        study: -0.3,
+        work: -0.5,
+        social: -0.3,
         rest: 2
     },
     independent: {
-        study: -1,
-        work: -1,
-        social: -1,
+        study: -0.2,
+        work: -0.2,
+        social: -0.4,
         rest: 2
     },
     perfectionist: {
-        study: -2,
-        work: -2,
-        social: -1,
+        study: -0.5,
+        work: -0.5,
+        social: -0.2,
         rest: 2
     },
     needs_space: {
-        study: -1,
-        work: -1,
-        social: -2,
+        study: -0.2,
+        work: -0.3,
+        social: -0.5,
         rest: 3
     },
 }
@@ -1164,14 +1164,14 @@ function applyStress(twinkle, amount) {
 
     let multiplier = 1;
 
-    //energy-based stress multiplier
-    if (twinkle.energy < 20) {
-        multiplier = 1.5;
-    } else if (twinkle.energy < 40) {
-        multiplier = 1.3;
-    } else if (twinkle.energy < 70) {
-        multiplier = 1.1;
-    }
+    // //energy-based stress multiplier
+    // if (twinkle.energy < 20) {
+    //     multiplier = 1.5;
+    // } else if (twinkle.energy < 40) {
+    //     multiplier = 1.3;
+    // } else if (twinkle.energy < 70) {
+    //     multiplier = 1.1;
+    // }
 
     //check the delayed effect of avoidance
     if (gameNow() < twinkle.avoidanceStressUntil) {
@@ -1181,7 +1181,7 @@ function applyStress(twinkle, amount) {
         twinkle.avoidanceStressUntil = 0;
     }
     //calculate the actual stress
-    let stress = Math.round(amount * multiplier * 0.65);
+    let stress = Math.round(amount * multiplier * 0.8);
 
     //update anxiety
     twinkle.anxiety = Math.min(
@@ -1542,7 +1542,7 @@ function updateCharacterStatus(twinkle) {
 
     // update the displayed values
     twinkle.status.querySelector(".anxietyValue").textContent = Math.round(twinkle.anxiety);
-    twinkle.status.querySelector(".energyValue").textContent = twinkle.energy;
+    twinkle.status.querySelector(".energyValue").textContent = Math.round(twinkle.energy);
     twinkle.status.querySelector(".healthValue").textContent = twinkle.health;
 
     //update the bar width
